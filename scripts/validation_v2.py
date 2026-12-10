@@ -235,7 +235,7 @@ def block_W(n: int = 400_000, seed: int = 21, packages=DEFAULT_PACKAGE_SET, vari
             "completeness 8 m": {"completeness": 8.0},
             "flux slope b0 = 0.87": {"b0": 0.87},
             "flux slope b0 = 0.93": {"b0": 0.93},
-            "2020 NAC survey (exposure 7.9e6, n>=16 m: 5, >=17: 4, >=18: 3, >=19: 2, >=43: 1; digitised R04)": {
+            "2020 NAC survey (exposure 7.9e6, n>=16 m: 5, >=17: 4, >=18: 3, >=19: 2, >=43: 1; digitised from Speyerer et al. (2020), LPSC 51, Abstract #2369)": {
                 "exposure": 7.9e6, "cumulative_counts": {"16": 5, "17": 4, "18": 3, "19.4": 2, "42.8": 1}},
         }
         for name, var in variants.items():

@@ -49,7 +49,6 @@ class ClassConstants:
     k2: float
     mu: float
     kr: float = 1.1           # excavation radius factor R = Kr V^(1/3)
-    kd: float = 0.6           # excavation depth factor
     size_dependent_strength: bool = False
 
 
@@ -82,7 +81,7 @@ PACKAGES: dict[str, ScalingPackage] = {
         label="LPI calculator (2007)",
         source="LPI Lunar Impact Craters calculator v1.4 (10/07) JavaScript; reproduces 405 "
                "live-page cases to 9e-16 when LPI's truncated cube root V^0.3333 is emulated, and to "
-               "6e-4 dex with the exact cube root used here (INTERNAL_ONLY/tests/test_physics_limits.py)",
+               "6e-4 dex with the exact cube root used here",
         density_ratio=False,
         classes=(
             ClassConstants(0.132, 0.26, 0.41),    # lunar regolith

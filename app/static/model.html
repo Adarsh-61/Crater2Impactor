@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Crater2Impactor - Validation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/static/css/main.css?v=v42">
+  <link rel="stylesheet" href="/static/css/main.css?v=2.2.10">
 </head>
 <body>
   <header class="site-header">
@@ -14,8 +14,8 @@
         <div class="site-subtitle">Impactor Parameter Estimation from Lunar Impact Craters</div>
       </div>
       <nav class="site-nav">
-        <a href="/">Inverse Inference</a>
-        <a href="/explorer">Forward Physics</a>
+        <a href="/">Inverse Model</a>
+        <a href="/explorer">Forward Model</a>
         <a href="/model" class="active">Validation</a>
         <a href="/about">Method</a>
         <a href="/feedback">Feedback</a>
@@ -25,44 +25,44 @@
 
   <main class="page-container">
     <header class="page-header">
-      <h1 class="page-title">Validation and Statistical Reliability</h1>
+      <h1 class="page-title">How Well It Works</h1>
       <hr class="page-divider">
-      <p class="page-intro">Tests of the inference on synthetic craters, laboratory craters and measured lunar impacts, and a comparison with the previous version of this application.</p>
+      <p class="page-intro">Tests on simulated craters, laboratory craters and real lunar impacts, and a comparison with the previous version.</p>
     </header>
 
     <div id="err" class="warnbox" hidden></div>
 
     <section class="doc-section">
       <h2>Summary</h2>
-      <p>Synthetic tests check that the calculation is correct and its uncertainty calibrated when the model is right. Only the laboratory and lunar measurements test the model against nature, and no natural lunar crater has an independently known impactor, so none of these numbers is an accuracy for natural impacts.</p>
+      <p>Simulated tests check that the calculation is right and that its ranges are honest when the model's assumptions are true. Only the laboratory and lunar tests compare the model with nature. No natural lunar crater has an independently known impactor, so none of these numbers is a measured accuracy for natural impacts.</p>
       <div class="diagnostics-deck">
         <div class="ledger-column">
-          <h3>Inference Method</h3>
+          <h3>Method</h3>
           <div id="sum-method"></div>
         </div>
         <div class="ledger-column">
-          <h3>Synthetic Calibration</h3>
+          <h3>Simulated Tests</h3>
           <div id="sum-cal"></div>
         </div>
         <div class="ledger-column">
-          <h3>Tests Against Measurements</h3>
+          <h3>Real Tests</h3>
           <div id="sum-real"></div>
         </div>
       </div>
     </section>
 
     <section class="doc-section">
-      <h2>Calibration on Synthetic Craters</h2>
-      <p>Synthetic craters are drawn from the model's own stated assumptions, and the posterior is computed for each. If the uncertainty is calibrated, the true value falls inside the 68% and 90% ranges about 68% and 90% of the time.</p>
+      <h2>Are the Ranges Honest?</h2>
+      <p>Craters are simulated from the model's own priors, and the posterior is computed for each. If the credible ranges are calibrated, the true value falls inside the 68% range about 68% of the time and inside the 90% range about 90% of the time.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
             <tr>
               <th>Quantity</th>
-              <th class="numeric">68% Coverage</th>
-              <th class="numeric">90% Coverage</th>
-              <th class="numeric">Median 90% Width</th>
-              <th class="numeric">Test Craters</th>
+              <th class="numeric">Inside 68% range</th>
+              <th class="numeric">Inside 90% range</th>
+              <th class="numeric">Median width of the 90% range</th>
+              <th class="numeric">Test craters</th>
             </tr>
           </thead>
           <tbody id="cal-rows"></tbody>
@@ -72,46 +72,46 @@
     </section>
 
     <section class="doc-section">
-      <h2>Measured Lunar Impacts</h2>
-      <p>The only lunar craters whose impactors are known independently are those made by spacecraft. All of them were hollow and slow (1.6 to 2.6 km/s), unlike natural impactors, so these cases test the scaling law outside the conditions it was built for.</p>
+      <h2>Spacecraft That Hit the Moon</h2>
+      <p>The only lunar craters whose impactors are known independently were made by spacecraft. All of them were hollow and slow (2.4 to 2.7&nbsp;km/s), unlike natural impactors, so they test the scaling law outside the conditions it was built for.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
             <tr>
               <th>Impact</th>
-              <th class="numeric">Observed Diameter</th>
-              <th class="numeric">Predicted Diameter</th>
-              <th class="numeric">Known Mass</th>
-              <th class="numeric">Mass From Crater Only</th>
-              <th class="numeric">With Speed and Angle</th>
+              <th class="numeric">Measured diameter</th>
+              <th class="numeric">Predicted diameter</th>
+              <th class="numeric">Known mass</th>
+              <th class="numeric">Mass from crater only</th>
+              <th class="numeric">Mass with speed and angle</th>
             </tr>
           </thead>
           <tbody id="real-rows"></tbody>
         </table>
       </div>
       <p id="real-summary" class="table-summary-note"></p>
-      <p class="table-summary-note">From the diameter alone, the current model underestimates these masses more than the previous version did. The cause is the assumed natural impact speed, about seven times too fast for spacecraft: given the measured speed, the error falls from <span id="real-err-d">…</span> to <span id="real-err-e">…</span> dex. The previous version's smaller error came from two compensating assumptions: the same too-fast speeds, and a 30 MPa basalt target for these 20 to 35 m mare craters, which form in regolith. With the true speeds, the previous model overestimates the masses about eightfold. For known artificial impacts, a separate spacecraft population can be selected on the Inverse page.</p>
+      <p class="table-summary-note">From the diameter alone, the current model underestimates these masses more than the previous version did. The reason is the assumed natural impact speed, about seven times too fast for spacecraft: given the measured speed, the typical error falls from a factor of <span id="real-err-d" class="nw">…</span> to <span id="real-err-e" class="nw">…</span>. The previous version's smaller error came from two assumptions that cancelled out: the same too-fast speeds, and solid basalt for these 20 to 35&nbsp;m craters, which actually form in loose ground. With the true speeds, the previous version overestimates the masses about eightfold. For known spacecraft impacts, choose the spacecraft impactor type on the estimate page.</p>
       <div class="chart-panel">
         <div id="real-strip" class="chart"></div>
-        <p class="figure-caption">Ratio of observed to predicted crater diameter for each measured impact, with the previous version's physics and with the current model. A ratio of 1 is a perfect prediction.</p>
+        <p class="figure-caption">Measured divided by predicted crater diameter for each spacecraft impact, for the previous version and the current model. A value of 1 is a perfect prediction.</p>
       </div>
     </section>
 
     <section class="doc-section">
-      <h2>Comparison with the Previous Version</h2>
-      <p>The previous version estimated the impactor with a trained neural network. Both versions were given the same crater diameters, and each test set is reported separately because they answer different questions. Lower error and interval score are better; coverage should be close to 90%.</p>
+      <h2>Compared with the Previous Version</h2>
+      <p>The previous version estimated the impactor with a trained neural network. Both versions were given the same crater diameters. Each test set is shown on its own because they answer different questions. A smaller error and a smaller interval score are better; the share inside the 90% range should be close to 90%.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
             <tr>
               <th>Test set</th>
               <th>Quantity</th>
-              <th class="numeric">Previous: Error</th>
-              <th class="numeric">Current: Error</th>
-              <th class="numeric">Previous: 90% Coverage</th>
-              <th class="numeric">Current: 90% Coverage</th>
-              <th class="numeric">Previous: Interval Score</th>
-              <th class="numeric">Current: Interval Score</th>
+              <th class="numeric">Error, previous</th>
+              <th class="numeric">Error, current</th>
+              <th class="numeric">Inside 90%, previous</th>
+              <th class="numeric">Inside 90%, current</th>
+              <th class="numeric">Interval score, previous</th>
+              <th class="numeric">Interval score, current</th>
             </tr>
           </thead>
           <tbody id="cmp-rows"></tbody>
@@ -121,21 +121,42 @@
     </section>
 
     <section class="doc-section">
-      <h2>Production Rate of New Lunar Craters</h2>
-      <p>New craters found by comparing images of the same areas taken years apart give a crater production rate. Combined with the independently measured rate of small asteroid impacts on Earth, scaled to the Moon, the scaling law predicts how many new craters of each size should appear. No model parameter was adjusted to these counts.</p>
+      <h2>Large Craters and Basins</h2>
+      <p>No lunar crater larger than about 1&nbsp;km has an independently known impactor, so the collapse step is tested against computer simulations, dated craters and gravity maps of basins. The collapse range 0.24 to 0.39 was chosen using three simulation sets; the last column says whether each test was kept separate from that choice.</p>
+      <div class="table-wrap">
+        <table class="scientific-table">
+          <thead>
+            <tr><th>Test</th><th>Data</th><th>Result</th><th>Used to set the range?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Published collapse range 0.05 to 0.13</td><td>Li and Yue (2026), 25 runs; Rajši&cacute; et al. (2024), 4 runs, 17 to 166&nbsp;km</td><td>Rims too small by 0.16 and 0.13&nbsp;dex (31% and 26%); range rejected</td><td>No, test set in advance</td></tr>
+            <tr><td>Collapse range 0.24 to 0.39</td><td>The two sets above and Davison and Collins (2022), 85 runs</td><td>Mean error &minus;0.03 to +0.06&nbsp;dex per set (&minus;7% to +15%)</td><td>Yes</td></tr>
+            <tr><td>Simulated craters of 10 to 26&nbsp;km</td><td>Silber et al. (2017), 32 runs</td><td>Rim error &minus;0.07&nbsp;dex (&minus;15%); mass error +0.006&nbsp;dex with the speed known; 31 of 32 true masses inside the 90% range from the diameter alone</td><td>No</td></tr>
+            <tr><td>Dated lunar craters of 28&nbsp;km and larger, last 290&nbsp;million years</td><td>Mazrouei et al. (2019) with NEOMOD3 impact rates</td><td>5.4 expected, 8 seen (4.1 expected with the published range)</td><td>No, but seen before</td></tr>
+            <tr><td>Basin rim against thinned crust</td><td>Orientale, Crisium, Nectaris (GRAIL)</td><td>Same impactor from both routes to within 0.03&nbsp;dex (7%); Imbrium and Serenitatis (hot crust) differ by 0.13 to 0.20&nbsp;dex (35 to 58%)</td><td>No, separate model</td></tr>
+            <tr><td>Earth gravity, as a check</td><td>Davison and Collins (2022), 53 runs</td><td>Rims over-predicted by 0.16&nbsp;dex (45%): the range does not carry over to other gravities</td><td>No, check only</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-summary-note">No independent test exists above 26&nbsp;km, and at 100&nbsp;km the three simulation sets disagree by about 0.1&nbsp;dex (26%) in impactor diameter; the collapse range is wide enough to cover that disagreement.</p>
+    </section>
+
+    <section class="doc-section">
+      <h2>New Craters on the Moon</h2>
+      <p>New craters found by comparing images of the same areas taken years apart show how fast craters form today. Combined with the separately measured rate of small asteroid impacts on Earth, scaled to the Moon, the scaling law predicts how many new craters of each size should appear. Nothing in the model was adjusted to these counts.</p>
       <div class="chart-panel">
         <div id="pop-chart" class="chart"></div>
-        <p class="figure-caption">Number of new craters at least as large as each diameter: observed, and predicted with each set of scaling constants.</p>
+        <p class="figure-caption">Number of new craters at least as large as each diameter: seen, and predicted with each set of scaling constants.</p>
       </div>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
             <tr>
               <th>Scaling constants</th>
-              <th class="numeric">Predicted Craters (7 m and larger)</th>
-              <th class="numeric">Observed</th>
-              <th class="numeric">Crater Size Offset (90%)</th>
-              <th class="numeric">Regolith Strength (90%)</th>
+              <th class="numeric">Predicted craters, 7&nbsp;m and larger</th>
+              <th class="numeric">Seen</th>
+              <th class="numeric">Size offset (90%)</th>
+              <th class="numeric">Strength of loose ground (90%)</th>
             </tr>
           </thead>
           <tbody id="pop-rows"></tbody>
@@ -146,11 +167,11 @@
 
     <section class="doc-section">
       <h2>Laboratory Craters</h2>
-      <p>Laboratory impacts into sand have fully known projectiles. They test the shared scaling law, though laboratory sand is not lunar regolith.</p>
+      <p>In laboratory impacts into sand, everything about the projectile is known. They test the scaling law shared by all craters, although laboratory sand is not lunar soil.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
-            <tr><th>Test</th><th class="numeric">Result</th><th>Reference</th></tr>
+            <tr><th>Test</th><th class="numeric">Result</th><th class="numeric">Reference</th></tr>
           </thead>
           <tbody id="lab-rows"></tbody>
         </table>
@@ -158,12 +179,12 @@
     </section>
 
     <section class="doc-section">
-      <h2>Robustness to Wrong Assumptions</h2>
-      <p>Synthetic craters generated with assumptions different from those the model states show which mistakes break the uncertainty ranges.</p>
+      <h2>When the Assumptions Are Wrong</h2>
+      <p>Craters simulated with assumptions different from the model's show which mistakes make the ranges too narrow.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
-            <tr><th>Mismatch between truth and model</th><th class="numeric">90% Coverage of Mass</th><th class="numeric">90% Coverage of Speed</th></tr>
+            <tr><th>What differs from the model</th><th class="numeric">True mass inside 90% range</th><th class="numeric">True speed inside 90% range</th></tr>
           </thead>
           <tbody id="rob-rows"></tbody>
         </table>
@@ -172,11 +193,11 @@
 
     <section class="doc-section">
       <h2>Research Findings</h2>
-      <p>Results of the recent experiments, each read from the result file named in its row. Simulated results test the model, not nature.</p>
+      <p>Results of recent experiments. Results from simulations test the model, not nature.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
-            <tr><th>Finding</th><th>Evidence</th><th>Result</th><th>Status</th><th>Source</th></tr>
+            <tr><th>Finding</th><th>Based on</th><th>Result</th><th>Status</th></tr>
           </thead>
           <tbody id="find-rows"></tbody>
         </table>
@@ -184,11 +205,11 @@
     </section>
 
     <section class="doc-section">
-      <h2>Location and Target Properties</h2>
+      <h2>Location and Ground</h2>
       <p id="loc-text"></p>
     </section>
   </main>
 
-  <script type="module" src="/static/js/model.js?v=v49"></script>
+  <script type="module" src="/static/js/model.js?v=2.2.10"></script>
 </body>
 </html>

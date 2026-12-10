@@ -1,5 +1,5 @@
 {
- "about": "Impacts with independently known impactor mass, speed and angle and a measured crater. Source IDs refer to audit/research/lit_session5/ground_truth_events.md (G01-G25), which records each source's identity, status and reading depth. Angles are elevation above the local horizontal. All lunar cases are hollow, low-speed spacecraft: outside the compact hypervelocity regime that point-source scaling was calibrated for (IMPACTS 2022: 'not ... long rod or penetrator impactors'). Session 7 added development_use (which events influenced any model choice) and morphology notes. The S-IVB crater diameters mix definitions ('roughly 30 m' vs the 29-31.9 x 33.3-38.7 m axes in G09); crater_sigma_rel 0.10 covers the difference.",
+ "about": "Impacts with independently known impactor mass, speed and angle and a measured crater. Source IDs (G01-G25) label the sources given per event. Angles are elevation above the local horizontal. All lunar cases are hollow, low-speed spacecraft: outside the compact hypervelocity regime that point-source scaling was calibrated for (IMPACTS 2022: 'not ... long rod or penetrator impactors'). development_use records which events influenced any model choice. The S-IVB crater diameters mix definitions ('roughly 30 m' vs the 29-31.9 x 33.3-38.7 m axes in G09); crater_sigma_rel 0.10 covers the difference.",
  "events": [
   {
    "id": "apollo13_sivb",
@@ -22,7 +22,7 @@
     "G10",
     "G11"
    ],
-   "development_use": "sigma_mf = 0.10 dex was set in session 3 (experiment E1) with knowledge of the S-IVB craters; not fully independent",
+   "development_use": "sigma_mf = 0.10 dex was set with knowledge of the S-IVB craters; not fully independent",
    "morphology_note": "all S-IVB craters 29-31.9 x 33.3-38.7 m (G09): elongated at 69-79 deg elevation, so spacecraft shape, not angle, controls the planform"
   },
   {
@@ -137,7 +137,7 @@
     "G05",
     "G06"
    ],
-   "development_use": "not used to set any parameter; held-out test of the ejecta-pattern angle model (session 7)",
+   "development_use": "not used to set any parameter; held-out test of the ejecta-pattern angle model",
    "morphology_note": "V-shaped uprange forbidden zone (G05)"
   },
   {

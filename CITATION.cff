@@ -8,14 +8,16 @@ authors:
   - family-names: Purohit
     given-names: Suchit
 type: software
-version: 2.1.0
+version: 2.2.0
 license: MIT
 repository-code: "https://github.com/Adarsh-61/Crater2Impactor"
 abstract: >-
   Posterior inference of impactor mass, energy, momentum, size and speed from the rim
-  diameter of a simple lunar crater, with optional independent observations (impact
-  speed, angle, mass, flash energy, ejecta pattern). Point-source crater scaling with
-  three named constant sets, a layered regolith target model and declared impactor
-  populations are combined by importance sampling under explicit, swappable priors.
-  Validation uses laboratory craters, eleven lunar spacecraft impacts and the
-  observed production rate of new lunar craters.
+  diameter of a lunar crater, from metre-scale simple craters to complex craters and
+  basins, with optional independent observations (impact speed, angle, mass, flash
+  energy, ejecta pattern, basin crustal-thinning diameter). Point-source crater scaling
+  with three named constant sets, a collapse step calibrated on lunar hydrocode
+  simulations, a layered regolith target model and declared impactor populations
+  (NEOMOD3 for asteroids) are combined by importance sampling under explicit, swappable
+  priors. Validation uses laboratory craters, eleven lunar spacecraft impacts, held-out
+  hydrocode craters and the observed production rate of new lunar craters.

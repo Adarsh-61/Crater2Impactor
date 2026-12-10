@@ -2029,6 +2029,6 @@
   "original_failures": 0,
   "machine_note": "single workstation, 12 CPU threads; times include all post-processing for display"
  },
- "final_engine": "c2i.engine after session 7 (Bayesian model averaging over scenarios, Holsapple Eq. 7 K2 placement, ejecta-pattern observation model); same inputs as v2",
+ "final_engine": "c2i.engine (Bayesian model averaging over scenarios, Holsapple Eq. 7 K2 placement, ejecta-pattern observation model); same inputs as v2",
  "final_generated_utc": "2026-10-12T08:28:53Z"
 }

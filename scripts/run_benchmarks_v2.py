@@ -33,6 +33,8 @@ from c2i.engine import (  # noqa: E402
     DEFAULT_PACKAGE_SET, PACKAGES, ModelForm, infer_crater, log10_rim)
 from c2i.engine.populations import POPULATIONS  # noqa: E402
 from c2i.engine.targets import GLOBAL_CONTEXT, SiteContext, sample_target  # noqa: E402
+from c2i.engine.forward import apply_collapse  # noqa: E402
+from c2i.engine.sampler import mass_log_prior, mass_prior_spec  # noqa: E402
 
 # importance-sampling draws per crater in the calibration blocks C, R and B: the engine default, so the reported
 # coverage is that of the configuration users run
@@ -61,8 +63,12 @@ def simulate_truth(n, rng, *, population="asteroidal", package="holsapple2003",
         # log10 m from the population's mass prior, a truncated power law on [-3, 20]. The lower end lies below the
         # smallest mass that makes a 5 m crater (10^-2.2 kg); the upper end is the inverse's support for the largest
         # craters kept (sampler.mass_support), so the truth and the inverse use the same prior over the craters scored.
-        b = pop.mass_prior_b if model.mass_prior_b is None else model.mass_prior_b
-        if b > 0:
+        shape, b = mass_prior_spec(pop, model)
+        if shape != "power":   # NEOMOD3 (sampler.mass_log_prior): inverse CDF on a fine grid over the same support
+            gx = np.linspace(-3.0, 20.0, 230_001)
+            cdf = np.cumsum(np.exp(mass_log_prior(shape, b, gx) - mass_log_prior(shape, b, gx).max()))
+            lm = np.interp(rng.random(m) * cdf[-1], cdf, gx)
+        elif b > 0:
             bl = b * math.log(10.0)
             lm = -3.0 - np.log1p(-rng.random(m) * (1.0 - math.exp(-bl * 23.0))) / bl
         else:
@@ -79,6 +85,7 @@ def simulate_truth(n, rng, *, population="asteroidal", package="holsapple2003",
         h = tu["h"]
         s, *_ = _consistent_rim(tu, lm, u, delta, pkg, nu, elev, q, 1.62)
         lay = is_layered(10 ** s / h) if site.fixed_class is None else np.zeros(m, dtype=bool)
+        s = apply_collapse(s, model, rng, 1.62)   # final crater (collapse.py); no draws for simple-only batches
         s = s + np.sqrt(model.sigma_mf_dex**2 + np.where(lay, LAYERED_EXTRA_SIGMA_DEX**2, 0.0)) \
             * rng.standard_normal(m)
         acc = np.ones(m, dtype=bool)
@@ -148,7 +155,8 @@ def block_M(quick):
         s, *_ = log10_rim(lm, u, de, rho, y, k1[cls], k2[cls], mu[cls], kr[cls], g=1.62, density_ratio=True,
                           nu=rng.uniform(*model.nu, n), elev_deg=el, angle_q=rng.uniform(*model.angle_q, n))
         # the population's mass prior enters as a weight on the uniform window
-        w = np.exp(-0.5 * ((s - math.log10(d_obs)) / math.hypot(0.03, 0.08)) ** 2) * 10.0 ** (-pop.mass_prior_b * lm)
+        w = np.exp(-0.5 * ((s - math.log10(d_obs)) / math.hypot(0.03, 0.08)) ** 2
+                   + mass_log_prior(*mass_prior_spec(pop, model), lm))
         q_i = _wq(lm, w)
         out.append({"crater_m": d_obs, "fiber_q05_q50_q95": q_f, "independent_q05_q50_q95": q_i,
                     "max_abs_diff_dex": float(np.max(np.abs(np.array(q_f) - np.array(q_i))))})
@@ -170,7 +178,8 @@ def block_M(quick):
         s, *_ = _consistent_rim(tu, lm, u, de, PACKAGES["holsapple2003"], rng.uniform(*model.nu, n), el,
                                 rng.uniform(*model.angle_q, n), 1.62)
         sd = np.sqrt(0.03**2 + 0.08**2 + np.where(is_layered(10 ** s / tu["h"]), LAYERED_EXTRA_SIGMA_DEX**2, 0.0))
-        w = np.exp(-0.5 * ((s - math.log10(d_obs)) / sd) ** 2) / sd * 10.0 ** (-pop.mass_prior_b * lm)
+        # the population's declared mass prior (sampler.mass_prior_spec: NEOMOD3 for the asteroidal default)
+        w = np.exp(-0.5 * ((s - math.log10(d_obs)) / sd) ** 2 + mass_log_prior(*mass_prior_spec(pop, model), lm)) / sd
         q_i = _wq(lm, w)
         out.append({"crater_m": d_obs, "site": "global (forward class rule)", "fiber_q05_q50_q95": q_f,
                     "independent_q05_q50_q95": q_i,

@@ -27,6 +27,7 @@ import numpy as np
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from c2i.engine.infer import FRESH_DD_RANGE
 from c2i.engine import (
     DEFAULT_PACKAGE_SET,
     PACKAGES,
@@ -36,7 +37,9 @@ from c2i.engine import (
     ModelForm,
     infer_crater,
 )
+from c2i.engine.basins import THERMAL_CLASSES
 from c2i.engine.bodies import BODIES
+from c2i.engine.collapse import ETA_RANGE, onset_range_m
 from c2i.engine.forward import forward_point, forward_predict
 from c2i.engine.lunar_context import site_context
 from c2i.engine.flash import DEFAULT_FLASH_DEFINITION, FLASH_DEFINITIONS
@@ -66,7 +69,8 @@ class EventIn(BaseModel):
 
 
 class InferIn(BaseModel):
-    rim_diameter_m: float = Field(..., gt=0, le=1e5)
+    rim_diameter_m: float = Field(..., gt=0, le=3e6,
+                                  description="rim diameter; above 1000 km the result is marked unreliable")
     sigma_meas_dex: float = Field(0.03, gt=0.0, le=1.0)
     latitude_deg: float | None = Field(None, ge=-90, le=90)
     longitude_deg: float | None = Field(None, ge=-360, le=360)
@@ -78,7 +82,8 @@ class InferIn(BaseModel):
     angle_q_max: float = Field(1.0, ge=0.0, le=2.0)
     mass_prior_b: float | None = Field(
         None, ge=0.0, le=2.0,
-        description="null = each population's own mass prior (0.90 for natural primaries, 0 for spacecraft and secondaries)")
+        description="null = each population's own mass prior (NEOMOD3 for asteroidal impactors, slope 0.90 for "
+                    "meteoroids, flat for spacecraft and secondaries); a number selects a power law with that slope")
     body: str = "moon"
     event: EventIn | None = None
     seed: int = 0
@@ -98,6 +103,11 @@ class InferIn(BaseModel):
     ellipticity: float | None = Field(None, ge=1.0, le=5.0)
     secondary_from_morphometry: bool = Field(
         False, description="set the secondary-crater weight from diameter, depth and ellipticity")
+    crustal_thinning_diameter_km: float | None = Field(
+        None, gt=0, le=5000, description="basins: diameter of the crustally thinned zone in GRAIL crustal-thickness models")
+    crustal_thinning_sigma_rel: float = Field(0.10, gt=0, le=1.0)
+    thermal_class: str | None = Field(
+        None, description="basins: target thermal state at impact, cold | intermediate | hot; null = all three equally likely")
     spacecraft_calibration: bool = Field(
         False, description="artificial impactors only: scatter calibrated on 11 lunar spacecraft craters, "
                            "no layered-ground term")
@@ -175,6 +185,12 @@ def infer(req: InferIn) -> dict:
         raise HTTPException(422, "population weights must sum to a positive number")
     if req.ejecta_pattern is not None and req.ejecta_pattern not in EJECTA_PATTERNS:
         raise HTTPException(422, f"ejecta_pattern must be one of {list(EJECTA_PATTERNS)}")
+    if req.thermal_class is not None and req.thermal_class not in THERMAL_CLASSES:
+        raise HTTPException(422, f"thermal_class must be one of {list(THERMAL_CLASSES)}")
+    basin = {}
+    if req.crustal_thinning_diameter_km is not None:
+        basin = {"crustal_thinning_diameter_km": req.crustal_thinning_diameter_km,
+                 "crustal_thinning_sigma_rel": req.crustal_thinning_sigma_rel, "thermal_class": req.thermal_class}
     ev = None
     if req.event is not None:
         e = req.event
@@ -196,9 +212,10 @@ def infer(req: InferIn) -> dict:
             flash_definition=e.flash_definition,
             ejecta_pattern=req.ejecta_pattern,
             rocky_ejecta=req.rocky_ejecta,
+            **basin,
         )
-    elif req.ejecta_pattern is not None or req.rocky_ejecta is not None:
-        ev = EventData(ejecta_pattern=req.ejecta_pattern, rocky_ejecta=req.rocky_ejecta)
+    elif req.ejecta_pattern is not None or req.rocky_ejecta is not None or basin:
+        ev = EventData(ejecta_pattern=req.ejecta_pattern, rocky_ejecta=req.rocky_ejecta, **basin)
     populations = dict(req.populations)
     secondary = None
     if req.secondary_from_morphometry:
@@ -257,7 +274,7 @@ def infer(req: InferIn) -> dict:
 
 
 class ForwardIn(BaseModel):
-    impactor_diameter_m: float | None = Field(None, gt=0, le=1e5)
+    impactor_diameter_m: float | None = Field(None, gt=0, le=5e5)
     mass_kg: float | None = Field(None, gt=0)
     velocity_km_s: float = Field(..., gt=0, le=80)
     elevation_deg: float = Field(45.0, gt=0, le=90)
@@ -301,7 +318,7 @@ def forward(req: ForwardIn) -> dict:
 
 
 class ForwardPointIn(BaseModel):
-    impactor_diameter_m: float = Field(..., gt=0, le=1e5)
+    impactor_diameter_m: float = Field(..., gt=0, le=5e5)
     velocity_km_s: float = Field(..., gt=0, le=80)
     impactor_density_kg_m3: float = Field(..., gt=0, le=25000)
     target_density_kg_m3: float = Field(..., gt=0, le=10000)
@@ -351,6 +368,9 @@ def options() -> dict:
         "target_classes": list(TARGET_CLASSES),
         "ejecta_patterns": EJECTA_PATTERNS,
         "flash_definitions": {k: v["label"] for k, v in FLASH_DEFINITIONS.items()},
+        "thermal_classes": list(THERMAL_CLASSES),
+        "collapse": {"eta_range": list(ETA_RANGE), "onset_rim_m_moon": list(onset_range_m())},
+        "morphometry": {"fresh_dD_range": list(FRESH_DD_RANGE)},
         "bodies": {k: b.describe() for k, b in BODIES.items()},
         "defaults": {"sigma_meas_dex": 0.03, "sigma_mf_dex": 0.10, "angle_q": [0.5, 1.0],
                      "mass_prior_b": None,

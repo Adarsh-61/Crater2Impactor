@@ -16,7 +16,7 @@ Accepting a body name in the code does not make inference valid for that body. A
 | Atmospheric entry, deceleration and fragmentation | Small impactors reach the surface slower, lighter and often broken up | None needed (airless) | Required: 58% of new Martian impacts form clusters (Daubar et al. 2022); entry modelling as in Collins et al. 2022 |
 | Target model: materials, layering, porosity, volatiles | Selects K1, μ and strength | Regolith over fractured or competent rock; mare map from LROC | Ice-bearing ground, dust mantles, layered deposits (SWIM ice maps, THEMIS thermal inertia) |
 | Size-dependent regime rule | Regolith versus substrate | D/h rule (Prieur 2018) with unit thickness priors | Needs Mars-specific layer thickness evidence |
-| Simple-to-complex transition | Bounds the simple-crater domain | ≈ 10–15 km (flagged above 10 km) | ≈ 5–8 km |
+| Simple-to-complex transition and collapse | Sets where the collapse step starts and how much it enlarges the rim | Onset 10.6–17 km; collapse exponent η 0.24–0.39 calibrated on lunar hydrocode suites | ≈ 5–8 km onset; η must be calibrated anew: at Earth gravity the same codes need 0.20–0.27, so the lunar range does not transfer |
 | Validation data | At least one test that touches reality | Measured spacecraft impacts; LROC new-crater rate | InSight crater–seismic pairs (Garcia et al. 2022); new-crater catalogue (Daubar et al. 2022) |
 
 ## Procedure

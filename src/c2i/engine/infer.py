@@ -16,7 +16,9 @@ from scipy.special import ndtr
 from .flash import DEFAULT_FLASH_DEFINITION, FLASH_DEFINITIONS
 from .packages import DEFAULT_PACKAGE_SET, PACKAGES, TARGET_CLASSES
 from .populations import POPULATIONS
-from .sampler import EventData, ModelForm, mass_support, run_scenario, validate_event
+from . import basins as _basins
+from .populations import NEOMOD3_VALID_M
+from .sampler import EventData, ModelForm, mass_prior_spec, mass_support, run_scenario, validate_event
 from .src_backend import SRCUnsupported, run_scenario_src
 from .targets import GLOBAL_CONTEXT, SiteContext, layered_fraction
 
@@ -340,9 +342,69 @@ def infer_crater(
 
     # ---- domain checks -------------------------------------------------------------
     flags = []
-    if d_obs_m > 10_000:
-        flags.append("Crater exceeds ~10 km: complex-crater collapse is outside this "
-                     "simple-crater model; results are not valid.")
+    # ---- collapse: regime probability and transient diameter, from the pooled weighted draws
+    def _pool(key):
+        return np.concatenate([r.draws[key] for r in scen])
+    w_pool = pooled_w / pooled_w.sum()
+    cx = _pool("is_complex").astype(bool)
+    p_complex = float(w_pool[cx].sum())
+    ltr = _pool("log10_transient_diameter_m")
+    collapse_out = {
+        "enabled": bool(model.collapse),
+        "p_complex": p_complex,
+        "log10_transient_diameter_m": dict(zip(("q05", "median", "q95"), (float(v) for v in _wq(ltr, w_pool, (0.05, 0.5, 0.95))))),
+        "eta_posterior_if_complex": (dict(zip(("q05", "median", "q95"), (float(v) for v in _wq(
+            _pool("collapse_eta")[cx], w_pool[cx], (0.05, 0.5, 0.95))))) if p_complex > 1e-3 else None),
+        "eta_prior": list(model.collapse_eta), "onset_rim_m_prior": list(model.collapse_onset_rim_m),
+        "note": ("Final rim = simple-equivalent rim x (rim / D*)^eta above the onset D* (Holsapple 1993 form; "
+                 "eta and D* uncertain and integrated out). The transient (excavation) diameter is derived, not "
+                 "observed."),
+    }
+    if not model.collapse and d_obs_m > 10_000:
+        flags.append("Crater exceeds ~10 km and collapse is switched off: the simple-crater chain overestimates "
+                     "the impactor of a complex crater.")
+    elif p_complex > 0.01:
+        lo_e, hi_e = model.collapse_eta
+        flags.append(f"Complex crater (posterior probability {p_complex:.0%}): the collapse step (eta {lo_e:.2f}-"
+                     f"{hi_e:.2f}, onset 10.6-17 km) is included. It is calibrated on three lunar hydrocode suites, "
+                     "not on craters with known impactors (none exists above ~1 km); above ~26 km no held-out test "
+                     "exists, and the suites disagree by up to 0.15 in eta (about 0.1 dex in impactor diameter at "
+                     "100 km).")
+    # ---- basin quantities (basins.py): coupling parameter C = L v^0.58, the quantity basin data constrain
+    basin_out = None
+    has_thin = event is not None and event.crustal_thinning_diameter_km is not None
+    if has_thin or d_obs_m > 100_000:
+        ldm, lvel = _pool("log10_diameter_m"), _pool("log10_velocity_m_s")
+        lc = _basins.log10_coupling(ldm, 10.0 ** lvel)
+        basin_out = {"log10_coupling_C": dict(zip(("q05", "median", "q95"), (float(v) for v in _wq(lc, w_pool, (0.05, 0.5, 0.95))))),
+                     "coupling_definition": "C = L[km] * v[km/s]^0.58 (Miljkovic et al. 2016)"}
+        if has_thin:
+            basin_out["thermal_class_probabilities"] = _basins.class_posterior(
+                ldm, 10.0 ** lvel, w_pool, event.crustal_thinning_diameter_km, event.crustal_thinning_sigma_rel,
+                event.thermal_class)
+            l_km = 10.0 ** (ldm - 3.0)
+            lo_l, hi_l = _basins.CALIBRATED_L_KM
+            out_l = float(w_pool[(l_km < lo_l) | (l_km > hi_l)].sum())
+            if out_l > 0.05:
+                flags.append(f"{out_l:.0%} of the posterior has impactor diameters outside {lo_l:g}-{hi_l:g} km, the range "
+                             "of the hydrocode runs behind the crustal-thinning maps (Miljkovic et al. 2016); the maps are "
+                             "extrapolated there.")
+            flags.append("Basin observable used: the crustal-thinning maps come from vertical iSALE-2D impacts with three "
+                         "thermal profiles and no published regression scatter (0.05 dex assumed); they are development "
+                         "data, not a validated lunar relation.")
+    neomod_used = [r for r in scen if mass_prior_spec(POPULATIONS[r.population], model)[0] == "neomod3"]
+    if neomod_used:
+        ldi = np.concatenate([r.draws["log10_diameter_m"] for r in neomod_used])
+        wdi = np.concatenate([r.weights / r.weights.sum() * post_by_scen[(r.population, r.package)] for r in neomod_used])
+        out_share = float(wdi[(ldi > math.log10(NEOMOD3_VALID_M[1])) | (ldi < math.log10(NEOMOD3_VALID_M[0]))].sum()
+                          / wdi.sum())
+        if out_share > 0.05:
+            flags.append(f"{out_share:.0%} of the asteroidal posterior has impactor diameters outside 1 m-30 km, the "
+                         "range of the NEOMOD3 size distribution; its end slopes are extrapolated there.")
+    if d_obs_m > 300_000:
+        flags.append("Basin-scale crater: the lunar thermal state at the time of impact (which changes basin size "
+                     "for a given impactor by up to ~2x) and ancient impactor populations are not yet modelled; "
+                     "the topographic rim is a poor observable for basins.")
     if d_obs_m < 1.0:
         flags.append("Crater below 1 m: below the size range of observed new lunar craters.")
     elif d_obs_m < 5.0:
@@ -397,6 +459,9 @@ def infer_crater(
     if min_ess < 200:
         flags.append(f"Low effective sample size ({min_ess:.0f}) in at least one scenario.")
     reasons = []
+    if d_obs_m > 1_000_000:
+        reasons.append("crater larger than ~1000 km: point-source scaling breaks down at this scale (curvature of "
+                       "the Moon, giant oblique impacts; Miljkovic et al. 2021) and no validated relation exists")
     if min_ess < MIN_RELIABLE_ESS:
         reasons.append(f"effective sample size {min_ess:.1f} < {MIN_RELIABLE_ESS:g}: the observations are "
                        "(nearly) incompatible with the declared priors and scaling")
@@ -449,6 +514,8 @@ def infer_crater(
         "target_classes": list(TARGET_CLASSES),
         "uncertainty_budget_log10_mass": budget,
         "mass_given_velocity": fiber,
+        "collapse": collapse_out,
+        "basin": basin_out,
         "flags": flags,
         "diagnostics": {"min_ess": min_ess, "n_scenarios": len(scen),
                         "draws_per_scenario": n_draws},
@@ -638,7 +705,7 @@ def _presentation(mix, prior_mix, per, scen, d_obs_m, morph, pops, packages, rng
     """Histograms, scatter, correlations, class probabilities and morphometry checks."""
     n = len(mix["log10_mass_kg"])
     marg = {}
-    for key, meta in QUANTITIES.items():
+    for key in QUANTITIES:
         x = mix[key]
         lo, hi = np.quantile(x, [0.002, 0.998])
         if key in prior_mix:

@@ -16,6 +16,7 @@ import math
 
 import numpy as np
 
+from . import collapse as _collapse
 from .packages import DEFAULT_PACKAGE_SET, PACKAGES, TARGET_CLASSES, effective_strength, log10_rim
 from .sampler import ModelForm, draw_sigma_mf
 from .targets import (COMPETENT, DH_BEDROCK_MIN, DH_REGOLITH_MAX, FRACTURED, GLOBAL_CONTEXT,
@@ -90,6 +91,16 @@ def _consistent_rim(tu, lm, u, de, pkg, nu, el, q, g):
     return s, cls, pi2, st
 
 
+def apply_collapse(s_simple, model: ModelForm, rng: np.random.Generator, gravity_m_s2: float = 1.62):
+    """Final log10 rim from the simple-equivalent rim (collapse.py), with per-draw eta and onset. No random numbers
+    are drawn unless some draw reaches the complex regime, so simple-crater predictions keep their random stream."""
+    s_simple = np.asarray(s_simple, dtype=np.float64)
+    if not model.collapse or not _collapse.may_collapse(float(np.max(s_simple)), gravity_m_s2, model.collapse_onset_rim_m):
+        return s_simple
+    eta, s_star = _collapse.draw(s_simple.size, rng, gravity_m_s2, model.collapse_eta, model.collapse_onset_rim_m)
+    return _collapse.to_final(s_simple, eta, s_star)
+
+
 def forward_predict(
     mass_kg: float,
     velocity_m_s: float,
@@ -116,8 +127,9 @@ def forward_predict(
         h = tu["h"]
         s, cls, pi2, st = _consistent_rim(tu, np.full(n, lm), np.full(n, float(velocity_m_s)), np.full(n, float(delta)),
                                           pkg, nu, np.full(n, float(elev_deg)), q, gravity_m_s2)
+        lay = _layered_mask(s, h, site)   # band decided by the noise-free simple-equivalent size, as in simulate_truth
+        s = apply_collapse(s, model, rng, gravity_m_s2)
         if include_mf_residual:
-            lay = _layered_mask(s, h, site)   # band decided by the noise-free size, as in simulate_truth
             s = s + draw_sigma_mf(model, n, rng) * rng.standard_normal(n)
             if lay.any():
                 s = s + np.where(lay, _layered_sd(model), 0.0) * rng.standard_normal(n)
@@ -186,8 +198,9 @@ def forward_samples(
             tsel = {k: (v[sel] if isinstance(v, np.ndarray) else v) for k, v in tu.items()}
             s[sel], *_ = _consistent_rim(tsel, lm[sel], u[sel], de[sel], PACKAGES[key], nu[sel], el[sel], q[sel],
                                          gravity_m_s2)
+    lay = _layered_mask(s, h, site)   # band decided by the noise-free simple-equivalent size, as in simulate_truth
+    s = apply_collapse(s, model, rng, gravity_m_s2)
     if include_mf_residual:
-        lay = _layered_mask(s, h, site)   # band decided by the noise-free size, as in simulate_truth
         s = s + draw_sigma_mf(model, n, rng) * rng.standard_normal(n)
         if lay.any():
             s = s + np.where(lay, _layered_sd(model), 0.0) * rng.standard_normal(n)
@@ -278,6 +291,17 @@ def forward_point(
         "is_simple_crater": D <= 10_000.0,
         "notes": [],
     }
+    # final crater after collapse (collapse.py) at the central collapse parameters; rim_diameter_m above stays the
+    # simple-crater chain of the LPI calculator, which this function reproduces
+    lo_on, hi_on = _collapse.onset_range_m(gravity_m_s2)
+    s_star_c = 0.5 * math.log10(lo_on * hi_on)
+    eta_c = 0.5 * sum(_collapse.ETA_RANGE)
+    out["final_rim_diameter_m"] = float(10 ** _collapse.to_final(np.array([math.log10(D)]), eta_c, s_star_c)[0])
+    out["is_complex_crater"] = bool(math.log10(D) > s_star_c)
+    out["collapse_note"] = (f"Final rim after collapse at eta = {eta_c:.2f} and onset {10 ** s_star_c / 1e3:.1f} km "
+                            f"(collapse model; the range below integrates eta {_collapse.ETA_RANGE[0]:.2f}-"
+                            f"{_collapse.ETA_RANGE[1]:.2f} and onset "
+                            "10.6-17 km).")
     if velocity_m_s < 3000:
         out["notes"].append("Speed below a few km/s: point-source scaling is applied outside its calibrated range.")
     if angle_from_vertical_deg > 75:
@@ -310,6 +334,9 @@ def forward_point(
             all_s.append(s2)
         s_all = np.concatenate(all_s)
         out["rim_diameter_range_m"] = [float(10 ** np.quantile(s_all, 0.05)), float(10 ** np.quantile(s_all, 0.95))]
+        s_fin = apply_collapse(s_all, ModelForm(), rng, gravity_m_s2)
+        out["final_rim_diameter_range_m"] = [float(10 ** np.quantile(s_fin, 0.05)),
+                                             float(10 ** np.quantile(s_fin, 0.95))]
         out["range_note"] = ("5 to 95% across the three scaling packages, the angle law and the density "
                              "exponent, for the entered target; the 0.1 dex scatter of real craters about "
                              "the law is not included.")

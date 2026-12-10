@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Crater2Impactor - Method</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/static/css/main.css?v=v42">
+  <link rel="stylesheet" href="/static/css/main.css?v=2.2.10">
 </head>
 <body>
   <header class="site-header">
@@ -14,8 +14,8 @@
         <div class="site-subtitle">Impactor Parameter Estimation from Lunar Impact Craters</div>
       </div>
       <nav class="site-nav">
-        <a href="/">Inverse Inference</a>
-        <a href="/explorer">Forward Physics</a>
+        <a href="/">Inverse Model</a>
+        <a href="/explorer">Forward Model</a>
         <a href="/model">Validation</a>
         <a href="/about" class="active">Method</a>
         <a href="/feedback">Feedback</a>
@@ -25,49 +25,49 @@
 
   <main class="page-container">
     <header class="page-header">
-      <h1 class="page-title">Scientific Methodology</h1>
+      <h1 class="page-title">How the Method Works</h1>
       <hr class="page-divider">
-      <p class="page-intro">An overview of the workflow: crater observations, forward impact physics, inverse estimation, and how to interpret the results.</p>
+      <p class="page-intro">From crater measurements to the range of possible impactors, step by step.</p>
     </header>
 
     <section class="doc-section">
-      <h2>1. Observations: Crater Measurements and Geological Setting</h2>
-      <p>Each estimate starts from measurements of a crater made from lunar orbit, such as laser altimetry (LOLA) and high-resolution imagery (LROC). The measurements play different roles.</p>
+      <h2>1. What Goes In</h2>
+      <p>Each estimate starts from measurements of a crater taken from lunar orbit, for example laser height maps (LOLA) and detailed images (LROC). The measurements do different jobs.</p>
       <div class="table-wrap">
         <table class="scientific-table">
           <thead>
-            <tr><th>Observation</th><th>Quantities</th><th>Role in the estimate</th></tr>
+            <tr><th>Measurement</th><th>What it is</th><th>What it does</th></tr>
           </thead>
           <tbody>
             <tr>
               <td>Crater size</td>
-              <td>Rim diameter (D<sub>rim</sub>)</td>
-              <td>The measurement that constrains the impactor.</td>
+              <td>Rim diameter</td>
+              <td>The main measurement. It is what ties the crater to the impactor.</td>
+            </tr>
+            <tr>
+              <td>Location</td>
+              <td>Latitude and longitude, or mare or highland</td>
+              <td>Tells which rock lies under the loose surface layer, from maps of the dark mare plains.</td>
+            </tr>
+            <tr>
+              <td>Known facts about the impact</td>
+              <td>Speed, mass, density, angle, flash energy</td>
+              <td>When the impact was also observed in another way, these narrow the answer directly. A flash energy must say how it was measured, because published values use different colour bands and time windows.</td>
+            </tr>
+            <tr>
+              <td>Ejecta</td>
+              <td>Ejecta pattern, boulders at the rim</td>
+              <td>The pattern hints at the impact angle. This is approximate: in its one independent test the true angle fell outside the 90% range.</td>
+            </tr>
+            <tr>
+              <td>Basin measurement</td>
+              <td>Width of thinned crust (GRAIL), crust temperature</td>
+              <td>For basins, links the impactor to the crust it thinned, using computer simulations of basin formation for three crust temperatures (Miljkovi&cacute; et al. 2016).</td>
             </tr>
             <tr>
               <td>Crater shape</td>
-              <td>Depth (d), rim height (h<sub>rim</sub>)</td>
-              <td>Indicate how fresh the crater is and test the model's crater shape. In the scaling model they are fixed fractions of the diameter, so they add no information about the impactor.</td>
-            </tr>
-            <tr>
-              <td>Geological setting</td>
-              <td>Coordinates (&phi;, &lambda;), mare or highland</td>
-              <td>Select the rock beneath the surface regolith, using mapped mare boundaries.</td>
-            </tr>
-            <tr>
-              <td>Complex crater features</td>
-              <td>Central peak height, floor diameter</td>
-              <td>Identify craters too large for the simple-crater model (above about 10 km).</td>
-            </tr>
-            <tr>
-              <td>Auxiliary measurements</td>
-              <td>Impact angle, ejecta radius, melt volume</td>
-              <td>A known impact angle constrains the estimate. The ejecta pattern of a fresh crater constrains the angle, but this is provisional: in its one independent check the true angle fell outside the 90% range. Ejecta radius and melt are compared with model expectations only, because no calibrated measurement model exists for them.</td>
-            </tr>
-            <tr>
-              <td>Independent measurements</td>
-              <td>Impact speed, mass or density; impact flash energy</td>
-              <td>When the same impact was observed in other ways, these narrow the estimate directly. A flash energy must be given with its photometric definition, because published values differ in bandwidth and integration time.</td>
+              <td>Depth, rim height, central peak, floor, ejecta reach, melt</td>
+              <td>Used only as checks. They show how fresh the crater is and whether the measurements agree, but they do not change the estimate.</td>
             </tr>
           </tbody>
         </table>
@@ -75,29 +75,52 @@
     </section>
 
     <section class="doc-section">
-      <h2>2. Forward Physical Process: Point-Source Scaling</h2>
-      <p>A projectile striking the Moon at several to tens of kilometres per second transfers its energy and momentum into the surface through a shock wave that excavates a crater. Laboratory and explosion experiments show that, far from the impact point, crater size depends on the impactor through a single combination of its size, speed and density (Holsapple and Schmidt 1987; Holsapple 1993). The crater volume follows from three dimensionless groups:</p>
+      <h2>2. From Impactor to Crater</h2>
+      <p>An impactor hitting the Moon at several to tens of kilometres per second drives a shock wave into the ground, which digs out a crater. Laboratory and explosion experiments show that the crater size depends on the impactor's size, speed and density together, through one combined quantity (Holsapple and Schmidt 1987; Holsapple 1993). The crater volume follows from three numbers without units:</p>
       <div class="math-display">
         <div class="math-equation">
           &pi;<sub>V</sub> = <i>K</i><sub>1</sub> [ &pi;<sub>2</sub> (<i>&rho;</i><sub>t</sub>/<i>&delta;</i>)<sup>(6<i>&nu;</i>&minus;2&minus;<i>&mu;</i>)/3<i>&mu;</i></sup> + <i>K</i><sub>2</sub> (&pi;<sub>3</sub> (<i>&rho;</i><sub>t</sub>/<i>&delta;</i>)<sup>(6<i>&nu;</i>&minus;2)/3<i>&mu;</i></sup>)<sup>(2+<i>&mu;</i>)/2</sup> ]<sup>&minus;3<i>&mu;</i>/(2+<i>&mu;</i>)</sup>
         </div>
       </div>
-      <p>Here &pi;<sub>V</sub> = <i>&rho;</i><sub>t</sub><i>V</i>/<i>m</i> is the cratering efficiency, &pi;<sub>2</sub> = <i>g a</i>/<i>U</i><sup>2</sup> measures gravity and &pi;<sub>3</sub> = <i>Y</i>/(<i>&rho;</i><sub>t</sub><i>U</i><sup>2</sup>) measures target strength. <i>a</i>, <i>U</i>, <i>&delta;</i> and <i>m</i> are the impactor radius, speed, density and mass; <i>&rho;</i><sub>t</sub> and <i>Y</i> are the target density and strength; <i>g</i> = 1.62 m/s<sup>2</sup>. The exponent <i>&mu;</i> is about 0.41 for loose regolith and 0.55 for competent rock.</p>
+      <p>Here &pi;<sub>V</sub> = <i>&rho;</i><sub>t</sub><i>V</i>/<i>m</i> is the crater volume compared with the impactor mass, &pi;<sub>2</sub> = <i>g a</i>/<i>U</i><sup>2</sup> measures gravity and &pi;<sub>3</sub> = <i>Y</i>/(<i>&rho;</i><sub>t</sub><i>U</i><sup>2</sup>) measures the strength of the ground. <i>a</i>, <i>U</i>, <i>&delta;</i> and <i>m</i> are the impactor's radius, speed, density and mass; <i>&rho;</i><sub>t</sub> and <i>Y</i> are the density and strength of the ground; <i>g</i> = 1.62&nbsp;m/s<sup>2</sup>. The exponent <i>&mu;</i> is about 0.41 for loose ground and 0.55 for solid rock.</p>
       <ul class="method-list">
-        <li>Strength regime: small craters stop growing when the shock stresses fall to the target strength.</li>
-        <li>Gravity regime: larger craters stop growing when gravity halts the ejected material.</li>
+        <li>Small craters stop growing when the shock becomes too weak to break the ground (strength limited).</li>
+        <li>Large craters stop growing when gravity holds back the thrown-out material (gravity limited).</li>
       </ul>
 
-      <h3>Scaling Constants and Their Uncertainty</h3>
-      <p>The constants <i>K</i><sub>1</sub>, <i>K</i><sub>2</sub>, <i>&mu;</i> and <i>&nu;</i> are not known exactly. Three published sets are used and compared: the Lunar and Planetary Institute crater calculator (2007), the theory document that accompanies it (Holsapple 2003), and Holsapple's IMPACTS program (2022). Two further uncertainties are carried explicitly: how strongly an oblique impact reduces crater size, and the density exponent <i>&nu;</i> (0.2 to 0.4). The rim diameter is 1.3 times the excavation diameter, 2.2 <i>V</i><sup>1/3</sup>.</p>
+      <h3>Scaling Constants</h3>
+      <p>The constants <i>K</i><sub>1</sub>, <i>K</i><sub>2</sub>, <i>&mu;</i> and <i>&nu;</i> are not known exactly, so three published sets are used and compared: the Lunar and Planetary Institute crater calculator (2007), the theory paper behind it (Holsapple 2003) and Holsapple's IMPACTS program (2022). Two more unknowns are included: how much an oblique impact shrinks the crater, and the density exponent <i>&nu;</i> (0.2 to 0.4). The rim diameter is taken as 1.3&nbsp;times the diameter of the zone dug out, 2.2 <i>V</i><sup>1/3</sup>.</p>
 
-      <h3>Regolith or Rock</h3>
-      <p>The lunar surface is covered by a few metres of loose regolith over fractured highland crust or mare basalt. A crater smaller than about four times the regolith thickness forms in the regolith; one larger than about twenty times forms in the rock below (Quaide and Oberbeck 1968; Prieur et al. 2018). In between, the estimate mixes both with extra uncertainty. Regolith thickness averages about 4.5 m on the maria and 5.3 m in the highlands; it is not mapped reliably at individual sites, so these averages are used with a wide spread.</p>
+      <h3>Loose Ground or Rock</h3>
+      <p>The Moon is covered by a few metres of loose material (regolith) over broken highland crust or mare basalt. A crater smaller than about four times the thickness of this layer forms in it; one larger than about twenty times forms in the rock below (Quaide and Oberbeck 1968; Prieur et al. 2018). In between, both are allowed. The layer is about 4.5&nbsp;m thick on the maria and 5.3&nbsp;m in the highlands on average. It is not mapped reliably at single sites, so these averages are used with a wide spread.</p>
     </section>
 
     <section class="doc-section">
-      <h2>3. Inverse Estimation</h2>
-      <p>The forward model gives one crater for each impactor, but a small fast impactor and a large slow one can make the same crater. The inverse problem therefore has many solutions, and the estimate is a probability distribution over all impactors consistent with the measured crater and the stated assumptions.</p>
+      <h2>3. Large Craters and Basins</h2>
+      <p>Lunar craters wider than about 10.6 to 17&nbsp;km collapse right after they form: the walls slump, the floor rises and the rim moves outwards. The method first finds the rim the crater would have had without collapse, <i>D</i><sub>s</sub>, and then widens it above the size <i>D</i><sup>&lowast;</sup> where collapse begins:</p>
+      <div class="math-display">
+        <div class="math-equation"><i>D</i> = <i>D</i><sub>s</sub> (<i>D</i><sub>s</sub> / <i>D</i><sup>&lowast;</sup>)<sup><i>&eta;</i></sup> for <i>D</i><sub>s</sub> &gt; <i>D</i><sup>&lowast;</sup>, otherwise <i>D</i> = <i>D</i><sub>s</sub></div>
+      </div>
+      <div class="method-diagram-wrap">
+        <svg class="figure-svg" viewBox="0 0 760 128" role="img" aria-label="Crater regimes by rim diameter" xmlns="http://www.w3.org/2000/svg"><rect x="30.0" y="22" width="435.0" height="44" fill="#ffffff" stroke="#1d5e7b" stroke-width="0.8"/><text x="247.5" y="41" text-anchor="middle" font-size="12" font-weight="600" fill="#141f23">Simple bowls</text><text x="247.5" y="57" text-anchor="middle" font-size="10.5" fill="#44545a">scaling law</text><rect x="465.0" y="22" width="22.2" height="44" fill="#edf5f8" stroke="#1d5e7b" stroke-width="0.8"/><text x="476.1" y="14" text-anchor="middle" font-size="10.5" fill="#44545a">Onset</text><rect x="487.2" y="22" width="134.7" height="44" fill="#e3eef2" stroke="#1d5e7b" stroke-width="0.8"/><text x="554.6" y="41" text-anchor="middle" font-size="12" font-weight="600" fill="#141f23">Complex craters</text><text x="554.6" y="57" text-anchor="middle" font-size="10.5" fill="#44545a">collapse step</text><rect x="621.9" y="22" width="56.5" height="44" fill="#d3e3ea" stroke="#1d5e7b" stroke-width="0.8"/><text x="650.2" y="14" text-anchor="middle" font-size="10.5" fill="#44545a">Basins</text><rect x="678.4" y="22" width="51.6" height="44" fill="#f3f1ec" stroke="#1d5e7b" stroke-width="0.8"/><text x="704.2" y="14" text-anchor="middle" font-size="10.5" fill="#44545a">Untested</text><line x1="30.0" y1="66" x2="30.0" y2="72" stroke="#44545a" stroke-width="1"/><text x="30.0" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">1&nbsp;m</text><line x1="138.1" y1="66" x2="138.1" y2="72" stroke="#44545a" stroke-width="1"/><text x="138.1" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">10&nbsp;m</text><line x1="246.1" y1="66" x2="246.1" y2="72" stroke="#44545a" stroke-width="1"/><text x="246.1" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">100&nbsp;m</text><line x1="354.2" y1="66" x2="354.2" y2="72" stroke="#44545a" stroke-width="1"/><text x="354.2" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">1&nbsp;km</text><line x1="462.3" y1="66" x2="462.3" y2="72" stroke="#44545a" stroke-width="1"/><text x="462.3" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">10&nbsp;km</text><line x1="570.4" y1="66" x2="570.4" y2="72" stroke="#44545a" stroke-width="1"/><text x="570.4" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">100&nbsp;km</text><line x1="678.4" y1="66" x2="678.4" y2="72" stroke="#44545a" stroke-width="1"/><text x="678.4" y="86" text-anchor="middle" font-size="10.5" fill="#44545a">1000&nbsp;km</text><text x="380.0" y="112" text-anchor="middle" font-size="11.5" fill="#44545a">rim diameter (logarithmic)</text></svg>
+        <div class="figure-caption">Figure 1: Crater types by rim diameter on the Moon. Above 1000&nbsp;km a result is still shown but marked as not reliable.</div>
+      </div>
+      <p>The exponent <i>&eta;</i> and the starting size <i>D</i><sup>&lowast;</sup> are not known exactly, so every estimate allows for a range of both. <i>&eta;</i> is taken anywhere from 0.24 to 0.39, the values at which the method matches three independent sets of computer simulations of lunar craters (Davison and Collins 2022; Rajši&cacute; et al. 2024; Li and Yue 2026). A narrower range taken from earlier papers (0.05 to 0.13) failed a test that was set before those simulations were seen: above about 30&nbsp;km it predicted rims 0.13 to 0.16&nbsp;dex (26 to 31%) too small. Because <i>&eta;</i> here also absorbs differences between the scaling constants, it is not the same number as the collapse exponent quoted in other papers.</p>
+      <div class="method-diagram-wrap">
+        <svg class="figure-svg narrow" viewBox="0 0 560 330" role="img" aria-label="Collapse map: final rim against simple-equivalent rim" xmlns="http://www.w3.org/2000/svg"><rect x="193.0" y="18" width="49.0" height="262" fill="#edf5f8"/><line x1="62.0" y1="280" x2="62.0" y2="285" stroke="#44545a"/><text x="62.0" y="298" text-anchor="middle" font-size="11" fill="#44545a">3</text><line x1="187.0" y1="280" x2="187.0" y2="285" stroke="#44545a"/><text x="187.0" y="298" text-anchor="middle" font-size="11" fill="#44545a">10</text><line x1="301.0" y1="280" x2="301.0" y2="285" stroke="#44545a"/><text x="301.0" y="298" text-anchor="middle" font-size="11" fill="#44545a">30</text><line x1="426.0" y1="280" x2="426.0" y2="285" stroke="#44545a"/><text x="426.0" y="298" text-anchor="middle" font-size="11" fill="#44545a">100</text><line x1="540.0" y1="280" x2="540.0" y2="285" stroke="#44545a"/><text x="540.0" y="298" text-anchor="middle" font-size="11" fill="#44545a">300</text><line x1="62" y1="280.0" x2="540" y2="280.0" stroke="#dbe2e0" stroke-width="0.8"/><text x="54" y="284.0" text-anchor="end" font-size="11" fill="#44545a">3</text><line x1="62" y1="225.7" x2="540" y2="225.7" stroke="#dbe2e0" stroke-width="0.8"/><text x="54" y="229.7" text-anchor="end" font-size="11" fill="#44545a">10</text><line x1="62" y1="176.2" x2="540" y2="176.2" stroke="#dbe2e0" stroke-width="0.8"/><text x="54" y="180.2" text-anchor="end" font-size="11" fill="#44545a">30</text><line x1="62" y1="121.8" x2="540" y2="121.8" stroke="#dbe2e0" stroke-width="0.8"/><text x="54" y="125.8" text-anchor="end" font-size="11" fill="#44545a">100</text><line x1="62" y1="72.3" x2="540" y2="72.3" stroke="#dbe2e0" stroke-width="0.8"/><text x="54" y="76.3" text-anchor="end" font-size="11" fill="#44545a">300</text><line x1="62" y1="18.0" x2="540" y2="18.0" stroke="#dbe2e0" stroke-width="0.8"/><text x="54" y="22.0" text-anchor="end" font-size="11" fill="#44545a">1,000</text><polygon points="217.5,212.4 222.3,209.5 227.1,206.6 231.9,203.8 236.7,200.9 241.4,198.0 246.2,195.1 251.0,192.2 255.8,189.3 260.6,186.4 265.3,183.5 270.1,180.7 274.9,177.8 279.7,174.9 284.5,172.0 289.2,169.1 294.0,166.2 298.8,163.3 303.6,160.5 308.4,157.6 313.1,154.7 317.9,151.8 322.7,148.9 327.5,146.0 332.3,143.1 337.0,140.2 341.8,137.4 346.6,134.5 351.4,131.6 356.2,128.7 360.9,125.8 365.7,122.9 370.5,120.0 375.3,117.1 380.1,114.3 384.8,111.4 389.6,108.5 394.4,105.6 399.2,102.7 404.0,99.8 408.7,96.9 413.5,94.1 418.3,91.2 423.1,88.3 427.9,85.4 432.6,82.5 437.4,79.6 442.2,76.7 447.0,73.8 451.8,71.0 456.5,68.1 461.3,65.2 466.1,62.3 470.9,59.4 475.7,56.5 480.4,53.6 485.2,50.7 490.0,47.9 494.8,45.0 499.6,42.1 504.3,39.2 509.1,36.3 513.9,33.4 518.7,30.5 523.5,27.6 528.2,24.8 533.0,21.9 537.8,19.0 537.8,39.9 533.0,42.4 528.2,45.0 523.5,47.6 518.7,50.2 513.9,52.7 509.1,55.3 504.3,57.9 499.6,60.5 494.8,63.0 490.0,65.6 485.2,68.2 480.4,70.8 475.7,73.3 470.9,75.9 466.1,78.5 461.3,81.1 456.5,83.6 451.8,86.2 447.0,88.8 442.2,91.4 437.4,93.9 432.6,96.5 427.9,99.1 423.1,101.7 418.3,104.2 413.5,106.8 408.7,109.4 404.0,112.0 399.2,114.6 394.4,117.1 389.6,119.7 384.8,122.3 380.1,124.9 375.3,127.4 370.5,130.0 365.7,132.6 360.9,135.2 356.2,137.7 351.4,140.3 346.6,142.9 341.8,145.5 337.0,148.0 332.3,150.6 327.5,153.2 322.7,155.8 317.9,158.3 313.1,160.9 308.4,163.5 303.6,166.1 298.8,168.6 294.0,171.2 289.2,173.8 284.5,176.4 279.7,178.9 274.9,181.5 270.1,184.1 265.3,186.7 260.6,189.2 255.8,191.8 251.0,194.4 246.2,197.0 241.4,199.5 236.7,202.1 231.9,204.7 227.1,207.3 222.3,209.8 217.5,212.4" fill="#1d5e7b" fill-opacity="0.28" stroke="#1d5e7b" stroke-width="1"/><line x1="62.0" y1="280.0" x2="540.0" y2="72.3" stroke="#44545a" stroke-width="1.2" stroke-dasharray="5 4"/><polyline points="62,18 62,280 540,280" fill="none" stroke="#5b6b84" stroke-width="1"/><text x="301.0" y="324" text-anchor="middle" font-size="12" fill="#141f23">simple-equivalent rim D<tspan baseline-shift="sub" font-size="9">s</tspan> (km)</text><text x="14" y="149.0" text-anchor="middle" font-size="12" fill="#141f23" transform="rotate(-90 14 149.0)">final rim D (km)</text><text x="221.9" y="32" text-anchor="middle" font-size="10.5" fill="#44545a">onset</text><text x="331" y="104" text-anchor="end" font-size="11" fill="#1d5e7b">η 0.24 to 0.39</text><text x="435.9" y="137.9" font-size="11" fill="#44545a">no collapse</text></svg>
+        <div class="figure-caption">Figure 2: How collapse widens the rim. Below the onset (shaded) the rim is unchanged; above it the rim grows by the factor (<i>D</i><sub>s</sub>/<i>D</i><sup>&lowast;</sup>)<sup><i>&eta;</i></sup>. The band covers <i>&eta;</i> = 0.24 to 0.39 for an onset of 13.4&nbsp;km.</div>
+      </div>
+      <p>For basins, the rim is a poor record of the impact. Gravity maps from the GRAIL mission show how wide a zone of crust the impact thinned, and this width can be entered as a second measurement. It is linked to the impactor size <i>L</i> and speed <i>v</i> through the combination <i>L</i> <i>v</i><sup>0.58</sup>, using basin simulations for a cold, a warm and a hot young Moon. For the Orientale, Crisium and Nectaris basins the rim and the thinned crust give the same impactor to within 0.03&nbsp;dex (7%).</p>
+    </section>
+
+    <section class="doc-section">
+      <h2>4. Types of Impactor</h2>
+      <p>The user chooses what kind of body made the crater. For asteroids, the mass prior follows the corrected size distribution of near-Earth asteroids (NEOMOD3; Nesvorn&yacute; et al. 2024). Small meteoroids follow the fireball counts of Brown et al. (2002). The speed is assumed to be spread around a typical value of 18&nbsp;km/s, close to the speeds of kilometre-sized asteroids hitting the Moon (Le Feuvre and Wieczorek 2011). Fireballs of 1 to 5&nbsp;m bodies seen by US government sensors (NASA/JPL CNEOS) suggest 13 to 15&nbsp;km/s at the Moon. The speed prior is not changed, because no speeds have been measured for 5 to 30&nbsp;m bodies; masses of small craters from the diameter alone may therefore be slightly low.</p>
+    </section>
+
+    <section class="doc-section">
+      <h2>5. From Crater Back to Impactor</h2>
+      <p>The forward calculation gives one crater for each impactor, but a small fast impactor and a large slow one can make the same crater. Working backwards therefore has many answers, and the result is a posterior probability distribution over all impactors that fit the crater and the chosen assumptions.</p>
 
       <div class="method-diagram-wrap">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 140" style="width: 100%; height: auto; display: block;">
@@ -126,42 +149,46 @@
           <line x1="565" y1="70" x2="605" y2="70" stroke="#141f23" stroke-width="1.4" marker-end="url(#arrow)" />
           <g transform="translate(605, 38)">
             <rect x="0" y="0" width="155" height="64" rx="2" fill="#ffffff" stroke="#141f23" stroke-width="1.4" />
-            <text x="77.5" y="27" style="font-family: var(--sans); font-size: 13px; font-weight: 600;" text-anchor="middle" fill="#141f23">Posterior</text>
+            <text x="77.5" y="27" style="font-family: var(--sans); font-size: 13px; font-weight: 600;" text-anchor="middle" fill="#141f23">Result</text>
             <text x="77.5" y="48" style="font-family: var(--serif); font-size: 14px; font-style: italic;" text-anchor="middle" fill="#44545a">p(m, U, &#183; | D<tspan font-size="10" dy="3">obs</tspan><tspan dy="-3">)</tspan></text>
           </g>
         </svg>
-        <div class="figure-caption">Figure 1: For each set of assumed impact conditions, the impactor mass that reproduces the measured crater is solved numerically; weighting these solutions gives the posterior distribution.</div>
+        <div class="figure-caption">Figure 3: For each set of assumed impact conditions, the impactor mass that makes the measured crater is solved directly; weighting these answers gives the posterior distribution.</div>
       </div>
 
-      <p>For each combination of impactor population and scaling constants, many sets of impact conditions (speed, angle, impactor density, target properties) are drawn from the stated assumptions. For each set, the mass that reproduces the measured diameter, allowing for measurement error and the scatter of real craters about the scaling law, is found directly, and the solutions are weighted by probability theory. The only approximation is the finite number of samples. For test craters of 10 m, 120 m and 1.5 km, the mass ranges agree with an independent sampling calculation to within 0.01 dex.</p>
-      <p>The previous version of this application estimated the posterior with a trained neural network (optimal-transport flow matching). The network's assumptions were fixed when it was trained, and it could use only the crater measurements it was trained on. The direct calculation allows the assumptions to be changed and compared for each crater, and accepts independent measurements such as impact speed. A comparison of the two versions is on the Validation page.</p>
+      <p>For each impactor type and set of scaling constants, many sets of impact conditions (speed, angle, impactor density, ground properties) are drawn from the assumptions. For each set, the mass that gives the measured diameter is solved directly, allowing for measurement error and for the scatter of real craters about the scaling law, and the answers are weighted by the rules of probability. The only approximation is the finite number of samples. For test craters of 10&nbsp;m, 120&nbsp;m and 1.5&nbsp;km, the mass ranges agree with an independent sampling method to within 0.01&nbsp;dex (2%).</p>
+      <p>An earlier version of this application used a trained neural network instead. Its assumptions were fixed when it was trained, and it could use only the measurements it was trained on. The direct calculation lets the assumptions be changed for each crater and accepts measurements such as impact speed. The two versions are compared on the Validation page.</p>
     </section>
 
     <section class="doc-section">
-      <h2>4. Interpreting Results</h2>
+      <h2>6. Reading the Results</h2>
       <ul class="method-list">
-        <li>Credible ranges: the 90% range contains 90% of the posterior probability under the stated assumptions. It combines the selected scaling constants and impactor populations, but not assumptions that were not selected, and it is not a measurement error.</li>
-        <li>Range across assumptions: shows how far the 90% range moves when the scaling constants and impactor population change. When this is wide, the assumptions matter more than the measurement.</li>
-        <li>Constraint status: constrained means the crater narrows the quantity; depends on assumptions means the stated assumptions move it more than its own uncertainty; not informed means the result equals the assumption.</li>
-        <li>Size and speed trade-off: a crater diameter fixes one combination of mass and speed. The relation shown with the results, mass proportional to speed to the power of about &minus;3&mu;, gives the mass for any assumed speed. Speed, impact angle and impactor density are not informed by a diameter alone.</li>
-        <li>Target material: the probabilities of regolith, fractured crust and mare basalt follow from the crater size, the regolith thickness and the setting. The diameter does not distinguish them.</li>
+        <li>90% credible range: the range that holds 90% of the posterior probability, given the chosen assumptions. It is not a measurement error.</li>
+        <li>Other assumptions: how far the range moves with other scaling constants or impactor types. When this is wide, the assumptions matter more than the measurement.</li>
+        <li>How well it is known: "set by the crater" means the crater narrows the value; "depends on assumptions" means the choices move it more than its own spread; "assumed, not measured" means the posterior equals the prior.</li>
+        <li>Size against speed: a diameter fixes one combination of mass and speed. The curve shown with the results, mass in proportion to speed to the power of about &minus;3&mu;, gives the mass for any chosen speed. Speed, angle and impactor density cannot be read from a diameter alone.</li>
+        <li>Ground type: the chances of loose ground, broken crust and mare basalt follow from the crater size, the thickness of the loose layer and the location. The diameter alone cannot tell them apart.</li>
       </ul>
     </section>
 
     <section class="doc-section">
-      <h2>5. Scope, Assumptions, and Limitations</h2>
+      <h2>7. Limits</h2>
       <ul>
-        <li>Simple craters: the scaling law describes bowl-shaped craters up to about 10 km. Larger craters collapse into complex forms and are outside the model.</li>
-        <li>Impact conditions: the law applies to compact impactors faster than a few km/s at angles less than about 75&deg; from vertical. Secondary craters, made by slow ejecta fragments, fall outside this range; if a crater may be a secondary, its probability should be stated. A classifier using depth and rim ellipticity identified Kepler secondaries about nine times in ten, but in the Copernicus secondary field it ranked craters worse than chance, because young secondaries there are deeper than the older craters around them; crater shape alone therefore does not identify secondaries reliably.</li>
-        <li>Validation: the only lunar impacts with independently known impactors are slow, hollow spacecraft. Agreement with them, with the production rate of new lunar craters and with laboratory craters supports the scaling law, but does not measure the accuracy of estimates for natural impacts. Across nine independent test domains (laboratory sands, the Hayabusa2 crater on Ryugu and four spacecraft families), craters scatter about the law by roughly 0.07 dex, consistent with the 0.10 dex the model assumes; this scatter, not the precision of the crater measurement, limits estimates from a diameter alone.</li>
-        <li>Other planetary bodies: only the Moon is supported. Mars, for example, needs a model of atmospheric entry and break-up of small impactors.</li>
+        <li>Crater size: simple craters use the scaling law directly; complex craters and basins add the collapse step. The collapse step is tuned to computer simulations, an independent check exists only up to 26&nbsp;km (Silber et al. 2017), and at 100&nbsp;km the three simulation sets disagree by about 0.1&nbsp;dex (26%) in impactor diameter. Above 1000&nbsp;km there is no tested relation.</li>
+        <li>Impact conditions: the law applies to compact impactors faster than a few km/s, at less than about 75&deg; from vertical. Secondary craters, made by slow pieces thrown out of a larger crater, fall outside this range; if a crater may be a secondary, give that chance. A test using depth and elongation picked out secondaries of the crater Kepler about nine times in ten, but around Copernicus it did worse than guessing, because young secondaries there are deeper than the older craters around them. Shape alone does not reliably identify secondaries.</li>
+        <li>Testing: the only lunar impacts with independently known impactors are slow, hollow spacecraft. Agreement with them, with the rate at which new lunar craters form and with laboratory craters supports the scaling law, but does not measure how accurate estimates are for natural impacts. In nine independent tests (laboratory sands, the Hayabusa2 crater on the asteroid Ryugu and four kinds of spacecraft), craters scatter about the law by roughly 0.07&nbsp;dex (17%), consistent with the 0.10&nbsp;dex (26%) the model assumes. This scatter, not the precision of the diameter, limits estimates from a diameter alone.</li>
+        <li>Other worlds: only the Moon is supported. The collapse step does not carry over to other gravities, and Mars would also need a model of how small impactors break up in its atmosphere.</li>
       </ul>
     </section>
 
     <section class="doc-section">
-      <h2>Project &amp; Source Code</h2>
-      <p>Crater2Impactor is an open-source planetary science research project developed by Adarsh Pandey under the guidance of Dr. Suchit Purohit. For research replication and codebase details, visit the <a href="https://github.com/Adarsh-61/Crater2Impactor" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+      <h2>About the Project</h2>
+      <p>Crater2Impactor is an open-source planetary science project by Adarsh Pandey, supervised by Dr. Suchit Purohit. The code and documentation are on <a href="https://github.com/Adarsh-61/Crater2Impactor" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </section>
   </main>
+  <script type="module">
+    import { stackTables } from "/static/js/lib/tables.js?v=2.2.10";
+    stackTables();
+  </script>
 </body>
 </html>

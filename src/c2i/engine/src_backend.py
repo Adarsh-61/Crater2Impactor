@@ -22,7 +22,8 @@ from .flash import FLASH_DEFINITIONS
 from .observations import ejecta_pattern_loglik
 from .packages import PACKAGES, effective_strength, solve_log10_m
 from .populations import POPULATIONS
-from .sampler import EventData, ModelForm, log_ndtr_diff, mass_support, validate_event
+from . import collapse as _collapse
+from .sampler import EventData, ModelForm, log_ndtr_diff, mass_prior_spec, mass_support, validate_event
 from .targets import (CLASS_PRIORS, COMPETENT, DH_BEDROCK_MIN, DH_REGOLITH_MAX, FRACTURED, GLOBAL_CONTEXT,
                       LAYERED_EXTRA_SIGMA_DEX, REGOLITH, SiteContext, regolith_probability)
 
@@ -436,6 +437,8 @@ def run_scenario_src(
     validate_event(ev)
     if ev.eta_draws is not None:
         raise SRCUnsupported("luminous-efficiency draws (eta_draws) are not supported by the SRC backend")
+    if ev.crustal_thinning_diameter_km is not None:
+        raise SRCUnsupported("the basin crustal-thinning observable is evaluated by the sampler")
     if not (d_obs_m > 0) or not math.isfinite(d_obs_m):
         raise ValueError("crater diameter must be positive and finite")
     if _class_coupling_probability(d_obs_m, sigma_meas_dex, site) > 1e-9:
@@ -444,8 +447,17 @@ def run_scenario_src(
     pop = POPULATIONS[population]
     pkg = PACKAGES[package]
     k1a, k2a, mua, kra, sda = pkg.arrays()
-    b = pop.mass_prior_b if model.mass_prior_b is None else model.mass_prior_b
+    shape, b = mass_prior_spec(pop, model)
+    if shape != "power":
+        raise SRCUnsupported("SRC implements only the power-law mass prior; the NEOMOD3 prior uses the sampler")
     y_obs = math.log10(d_obs_m)
+    # the collapse branch carries weight only where the final crater size can exceed the onset: refuse when the onset
+    # lies within 5 sigma of the observation (the complex branch then holds < 3e-7 of the posterior)
+    smf_max = (max(model.sigma_mf_draws) if model.sigma_mf_draws is not None else
+               model.sigma_mf_range[1] if model.sigma_mf_range is not None else model.sigma_mf_dex)
+    if model.collapse and _collapse.may_collapse(y_obs + 5.0 * math.hypot(sigma_meas_dex, smf_max), gravity_m_s2,
+                                                 model.collapse_onset_rim_m):
+        raise SRCUnsupported("SRC implements only simple craters; the collapse branch uses the sampler")
 
     branch_w = _target_branch_weights(d_obs_m, site, ev)
 
@@ -795,7 +807,7 @@ def run_scenario_src(
 
     # deterministic posteriors of log10 kinetic energy (m + 2 log10 U - log10 2) and log10 momentum (m + log10 U)
     pmf_e, pmf_p = np.zeros(_SRC_N_E), np.zeros(_SRC_N_P)
-    for c, (m_mat, w_mat) in kin.items():
+    for m_mat, w_mat in kin.values():
         if w_mat.size == 0:
             continue
         wp = w_mat * np.exp(log_prior(m_mat) - mx)

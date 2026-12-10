@@ -39,11 +39,16 @@ class Population:
     elev_hi: float = 90.0
     hypervelocity: bool = True     # False -> point-source scaling outside validity
     artificial: bool = False       # spacecraft or rocket stage (opt-in domain)
-    # mass prior p(log10 m) proportional to 10^(-b log10 m). Natural primaries follow the
-    # Brown et al. (2002) cumulative slope 0.90 (fit for 1-10 m bodies, extrapolated outside it); with a
-    # flat prior the engine overestimates the masses of Brown-law synthetic impactors by +0.50 dex. Spacecraft
-    # masses are designed and secondaries have no calibrated fragment law, so both stay flat (b = 0).
+    # power-law mass prior p(log10 m) proportional to 10^(-b log10 m). The meteoroid population uses the Brown et al.
+    # (2002) cumulative slope 0.90 (fit for 1-10 m bodies, extrapolated outside it); with a flat prior the engine
+    # overestimates the masses of Brown-law synthetic impactors by +0.50 dex. The asteroidal population uses the
+    # NEOMOD3 shape below and keeps b = 0.90 for the release-2.1 power-law form. Spacecraft masses are designed and
+    # secondaries have no calibrated fragment law, so both stay flat (b = 0).
     mass_prior_b: float = 0.0
+    # shape of the default mass prior: "power" (10^(-b log10 m), b = mass_prior_b) or "neomod3" (the debiased NEO size
+    # distribution, see neomod3_logpdf). mass_prior_b stays the power-law slope used by the "power" shape, by
+    # ModelForm(mass_prior_b=...) overrides and by engine generation 2.1.
+    mass_prior_shape: str = "power"
 
     # ---- velocity ---------------------------------------------------------
     def _z(self, u):
@@ -114,10 +119,12 @@ POPULATIONS: dict[str, Population] = {
                "approximates the NEO-derived lunar impact-speed distribution "
                "(mean 19.7 km/s, Le Feuvre & Wieczorek 2011). Density: "
                "log-uniform 1.3-3.5 g/cc plus 4% iron (assumption). "
-               "Angle: isotropic sin(2 theta). Mass: power law b = 0.90 "
-               "(Brown et al. 2002 cumulative slope).",
+               "Angle: isotropic sin(2 theta). Mass: debiased NEO size distribution NEOMOD3 "
+               "(Nesvorny et al. 2024, Table 2), piecewise power law with cumulative slopes 2.54/2.73/1.50/"
+               "1.85/1.86/2.63 (1 m-30 km), converted to mass at 2500 kg/m3; engine 2.1 used b = 0.90 "
+               "(Brown et al. 2002, fit for 1-10 m bodies).",
         u_median=18_000.0, u_sigma_ln=0.35, u_lo=LUNAR_ESCAPE_M_S, u_hi=72_000.0,
-        delta_lo=1300.0, delta_hi=3500.0, iron_fraction=0.04, mass_prior_b=0.90,
+        delta_lo=1300.0, delta_hi=3500.0, iron_fraction=0.04, mass_prior_b=0.90, mass_prior_shape="neomod3",
     ),
     "meteoroid": Population(
         key="meteoroid",
@@ -164,3 +171,52 @@ POPULATIONS: dict[str, Population] = {
         artificial=True,
     ),
 }
+
+
+# ---- NEOMOD3 mass prior -----------------------------------------------------------------------------------------
+# Nesvorny et al. (2024, Icarus; arXiv:2404.18805), NEOMOD3 Table 2, constant-albedo model (full text read): the
+# debiased NEO size distribution is a six-segment spline with cumulative slopes beta_j = -d log N / d log D:
+#   1-28 m 2.54 +- 0.03; 28-44 m 2.73 +- 0.03; 44-278 m 1.50 +- 0.02; 278-876 m 1.85 +- 0.03;
+#   876-1389 m 1.86 +- 0.06; 1.389-30 km 2.63 +- 0.09.
+# Used here as a continuous piecewise power law in N(>D) (the published spline smooths the slope changes; that
+# smoothing is not reproduced). Per unit log10 D the density is beta_j N(>D) ln10, and per unit log10 m it is the
+# same divided by 3, with D = (6 m / (pi rho_ref))^(1/3). The prior must depend on log10 m alone to keep the fibre
+# weights and the evidence simple, so a reference bulk density of 2500 kg/m3 converts size to mass; the density
+# spread (1300-3500 kg/m3) moves a break by at most 0.2 dex in mass against segment widths of 0.6-4 dex. Outside
+# 1 m-30 km the end slopes are continued (flagged by infer.py). Below ~50 m the telescopic and bolide fluxes
+# disagree by a factor ~4 in normalisation (NEOMOD3 Sect. 5.4); a normalisation does not change a per-crater
+# posterior.
+NEOMOD3_BREAKS_M = (28.0, 44.0, 278.0, 876.0, 1389.0)
+NEOMOD3_BETA = (2.54, 2.73, 1.50, 1.85, 1.86, 2.63)
+NEOMOD3_VALID_M = (1.0, 30_000.0)
+NEOMOD3_RHO_REF = 2500.0
+
+
+def _neomod3_log10_n(log10_d):
+    """log10 N(>D) (arbitrary zero at the first break) of the continuous piecewise power law."""
+    lb = np.log10(np.asarray(NEOMOD3_BREAKS_M))
+    beta = np.asarray(NEOMOD3_BETA)
+    anchor = np.zeros(len(beta))            # log10 N at the left edge of segment j (segment 0 anchored at lb[0])
+    for j in range(1, len(beta)):
+        anchor[j] = (0.0 if j == 1 else anchor[j - 1]) - beta[j - 1] * (lb[j - 1] - (lb[j - 2] if j > 1 else lb[0]))
+    x = np.asarray(log10_d, dtype=np.float64)
+    j = np.searchsorted(lb, x, side="right")
+    left = np.where(j == 0, lb[0], lb[np.maximum(j - 1, 0)])
+    return np.where(j == 0, -beta[0] * (x - lb[0]), anchor[j] - beta[j] * (x - left)), beta[j]
+
+
+def mass_to_diameter_m(log10_m, rho=NEOMOD3_RHO_REF):
+    return np.cbrt(6.0 * np.power(10.0, log10_m) / (math.pi * rho))
+
+
+def neomod3_logpdf(log10_m):
+    """Unnormalised natural-log density of log10 m under NEOMOD3 (see the note above)."""
+    ld = np.log10(mass_to_diameter_m(np.asarray(log10_m, dtype=np.float64)))
+    l10n, beta = _neomod3_log10_n(ld)
+    return math.log(10.0) * l10n + np.log(beta)
+
+
+def neomod3_local_b(log10_m) -> float:
+    """Local power-law exponent b = beta / 3 of the NEOMOD3 prior per unit log10 m (used only to tilt proposals)."""
+    ld = np.log10(mass_to_diameter_m(np.atleast_1d(np.asarray(log10_m, dtype=np.float64))))
+    return float(np.asarray(_neomod3_log10_n(ld)[1])[0] / 3.0)

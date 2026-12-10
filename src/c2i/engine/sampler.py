@@ -29,10 +29,12 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.special import log_ndtr, ndtr, ndtri, ndtri_exp
 
+from . import basins as _basins
+from . import collapse as _collapse
 from .flash import FLASH_DEFINITIONS
 from .observations import ejecta_pattern_loglik
 from .packages import PACKAGES, effective_strength, log10_rim, solve_log10_m
-from .populations import POPULATIONS
+from .populations import POPULATIONS, neomod3_local_b, neomod3_logpdf
 from .targets import (COMPETENT, DH_BEDROCK_MIN, DH_REGOLITH_MAX, FRACTURED, GLOBAL_CONTEXT,
                       LAYERED_EXTRA_SIGMA_DEX, REGOLITH, SiteContext, class_properties, is_layered,
                       regolith_probability, regolith_thickness_params, sample_target)
@@ -177,13 +179,20 @@ def validate_event(ev) -> None:
         raise ValueError("eta_range must be (lo, hi) with 0 < lo < hi")
     if ev.eta_draws is not None and (len(ev.eta_draws) == 0 or any(bad(x) for x in ev.eta_draws)):
         raise ValueError("eta_draws must be a non-empty list of positive values")
+    if ev.crustal_thinning_diameter_km is not None and bad(ev.crustal_thinning_diameter_km):
+        raise ValueError("crustal_thinning_diameter_km must be positive and finite")
+    if bad(ev.crustal_thinning_sigma_rel):
+        raise ValueError("crustal_thinning_sigma_rel must be positive and finite")
+    if ev.thermal_class is not None and ev.thermal_class not in _basins.THERMAL_CLASSES:
+        raise ValueError(f"thermal_class must be one of {_basins.THERMAL_CLASSES} or None")
     if ev.flash_definition not in FLASH_DEFINITIONS:
         raise ValueError(f"unknown flash definition {ev.flash_definition}; options {list(FLASH_DEFINITIONS)}")
 
 
 def defensive_alpha(ev) -> float:
     """Defensive mixture fraction for one scenario's event data (see DEFENSIVE_ALPHA)."""
-    opposing = ev.flash_energy_j is not None or ev.rocky_ejecta is not None or ev.ejecta_pattern is not None
+    opposing = (ev.flash_energy_j is not None or ev.rocky_ejecta is not None or ev.ejecta_pattern is not None
+                or ev.crustal_thinning_diameter_km is not None)
     return DEFENSIVE_ALPHA if opposing else 0.0
 
 
@@ -207,6 +216,55 @@ class ModelForm:
     # On the 11 real spacecraft craters the term is not supported once sigma_mf is calibrated; 0.0 is offered
     # as an opt-in for the artificial population only. None (default) = the module constant, read at call time.
     layered_extra_sigma_dex: float | None = None
+    # mass-prior shape: None = each population's default (populations.Population.mass_prior_shape: NEOMOD3 for the
+    # asteroidal population), "power" = 10^(-b log10 m) with the population's (or the overriding) slope b. Setting
+    # mass_prior_b also selects the power law.
+    mass_prior: str | None = None
+    # collapse of large craters (collapse.py): final rim = simple-equivalent rim * (rim / D*)^eta above the onset D*
+    collapse: bool = True
+    collapse_eta: tuple[float, float] = _collapse.ETA_RANGE
+    collapse_onset_rim_m: tuple[float, float] = _collapse.ONSET_RIM_M_MOON
+
+    @classmethod
+    def generation_2_1(cls, **kw) -> "ModelForm":
+        """Engine 2.1 physics: simple craters only (no collapse) and the power-law mass prior b = 0.90."""
+        return cls(collapse=False, mass_prior="power", **kw)
+
+    @classmethod
+    def release_2_1_collapse(cls, **kw) -> "ModelForm":
+        """Release 2.1 collapse prior eta ~ U(0.05, 0.13), for reproducing earlier results. Rejected by a held-out
+        test (collapse.py module note); not for new inference."""
+        return cls(collapse_eta=_collapse.ETA_RANGE_2_1, **kw)
+
+
+def mass_prior_spec(pop, model: ModelForm) -> tuple[str, float]:
+    """(shape, b): "power" with slope b, or "neomod3" (b unused)."""
+    if model.mass_prior_b is not None:
+        return "power", float(model.mass_prior_b)
+    shape = model.mass_prior or pop.mass_prior_shape
+    if shape not in ("power", "neomod3"):
+        raise ValueError(f"unknown mass prior {shape!r}")
+    return shape, float(pop.mass_prior_b)
+
+
+def mass_log_prior(shape: str, b: float, lm):
+    """Unnormalised natural-log density of log10 m."""
+    if shape == "power":
+        return -b * math.log(10.0) * lm
+    return neomod3_logpdf(lm)
+
+
+def mass_log_norm(shape: str, b: float, lo: float, hi: float) -> float:
+    """-ln of the integral of exp(mass_log_prior) over [lo, hi] (per unit log10 m)."""
+    if shape == "power":
+        if b == 0:
+            return -math.log(hi - lo)
+        bl = b * math.log(10.0)
+        return math.log(bl) + bl * lo - math.log(-math.expm1(-bl * (hi - lo)))
+    x = np.linspace(lo, hi, 40_001)
+    lp = neomod3_logpdf(x)
+    m = lp.max()
+    return -(m + math.log(np.trapezoid(np.exp(lp - m), x)))
 
 
 # Rocky-ejecta observation model: excavation depth 0.084 D (Rajsic et al. 2026) and logistic slopes
@@ -243,6 +301,12 @@ class EventData:
     # regolith thickness h through P(REC | D, h) = sigmoid(b1 (REC_K_EXC D - h)), calibrated on 346 LROC
     # craters of Rajsic et al. (2026, Table SM1-SM2)
     rocky_ejecta: bool | None = None
+    # basins (basins.py): GRAIL crustal-thinning diameter (km) with relative uncertainty, and the target's thermal
+    # class at the time of impact ("cold" farside, "intermediate" nearside outside the PKT, "hot" PKT; None = unknown,
+    # integrated out with equal weights)
+    crustal_thinning_diameter_km: float | None = None
+    crustal_thinning_sigma_rel: float = 0.10
+    thermal_class: str | None = None
 
 
 @dataclass
@@ -370,7 +434,11 @@ def run_scenario(
 
     # ---- nuisance draws (prior or event-informed proposals) -----------------
     logw = np.zeros(n)
-    b = pop.mass_prior_b if model.mass_prior_b is None else model.mass_prior_b
+    prior_shape, b = mass_prior_spec(pop, model)
+    if prior_shape == "neomod3":
+        # proposals are tilted with the local NEOMOD3 exponent near the crater's typical impactor mass (efficiency
+        # only; the weights use the exact prior)
+        b = neomod3_local_b(_typical_log10_mass(d_obs_m, pkg, gravity_m_s2, model))
     # no tilt when the mass is observed: the posterior is then set by the mass, not by the mass prior. The crater-size
     # draw is tilted for every population with b > 0; the kinematic tilts need the closed forms of the log-normal
     # speed and sin(2 theta) angle priors
@@ -457,6 +525,18 @@ def run_scenario(
             lr_tilt += ((s - y + shift) ** 2 - (s - y) ** 2) / (2.0 * sig**2)
     else:
         s = y + sig * rng.standard_normal(n)
+
+    # ---- collapse: final rim s -> simple-equivalent rim (collapse.py) -------------------------------------
+    # Every later step (target-class rule, fibre solve) works on the simple-equivalent rim, which equals s for
+    # simple craters. The change of variables adds ln |ds_simple/ds| to the weight. Collapse parameters are drawn
+    # only when the proposal can reach the complex regime, so small craters keep the simple-only random stream.
+    s_final = s
+    if model.collapse and _collapse.may_collapse(float(np.max(s)), gravity_m_s2, model.collapse_onset_rim_m):
+        eta_c, s_star = _collapse.draw(n, rng, gravity_m_s2, model.collapse_eta, model.collapse_onset_rim_m)
+        s = _collapse.to_simple(s_final, eta_c, s_star)
+        logw += _collapse.log_jacobian(s_final, eta_c, s_star)
+    else:
+        eta_c, s_star = np.full(n, np.nan), np.full(n, np.inf)
 
     if coherent:
         # Proposal component per draw (0 = R, 1 = S, 2 = N) given the noise-free size s, so that it follows the
@@ -545,7 +625,8 @@ def run_scenario(
     if coherent:
         # the forward model decides the layered band from the noise-free size: proposal width sig, target width sig_t
         sig_t = np.sqrt(sigma_meas_dex**2 + smf**2 + np.where(is_layered(10.0 ** s / h), lay_sd**2, 0.0))
-        logw += _norm_logpdf(s - y, sig_t) - _mix_logpdf(s, lambda sg: 0.0)
+        # observation model on the FINAL rim (s_final); the layered band is decided by the simple-equivalent size s
+        logw += _norm_logpdf(s_final - y, sig_t) - _mix_logpdf(s_final, lambda sg: 0.0)
         logw -= log_pi
         reg = np.full(n, REGOLITH)
         rho_r, y_r = class_properties(reg, u_rho, u_y)
@@ -580,14 +661,19 @@ def run_scenario(
             pi2, st = np.where(comp == 2, p2_n, pi2), np.where(comp == 2, st_n, st)
         cls = np.where(is_r, REGOLITH, sub)
         inside = (lm >= lo) & (lm <= hi) & np.isfinite(lm)
-        logw += np.where(inside, -b * math.log(10.0) * lm, -np.inf)
+        logw += np.where(inside, mass_log_prior(prior_shape, b, lm), -np.inf)
     else:
         lm, slope, pi2, st, y_eff = fibre(cls, rho, ystr)
         inside = (lm >= lo) & (lm <= hi) & np.isfinite(lm)
-        logw += np.where(inside, -b * math.log(10.0) * lm - np.log(slope), -np.inf)
+        logw += np.where(inside, mass_log_prior(prior_shape, b, lm) - np.log(slope), -np.inf)
 
     if ev.mass_kg is not None:
         logw += -0.5 * ((lm - math.log10(ev.mass_kg)) / ev.mass_sigma_dex) ** 2
+    if ev.crustal_thinning_diameter_km is not None:   # basin observable (basins.py), same impactor as the crater
+        l_diam = np.log10(np.cbrt(6.0 * 10.0 ** lm / (math.pi * delta)))
+        logw += np.where(np.isfinite(lm), _basins.dthin_loglik(np.where(np.isfinite(l_diam), l_diam, 0.0), u,
+                                                               ev.crustal_thinning_diameter_km,
+                                                               ev.crustal_thinning_sigma_rel, ev.thermal_class), -np.inf)
     flash_ll = np.zeros(n)
     if ev.flash_energy_j is not None:
         e_obs = math.log10(ev.flash_energy_j)
@@ -623,13 +709,8 @@ def run_scenario(
     w = np.where(finite, np.exp(logw - mx), 0.0)
     ess = float(w.sum() ** 2 / np.sum(w**2))
     # log evidence up to a scenario-independent constant (mass-prior normalisation included)
-    if b == 0:
-        log_norm = -math.log((hi - lo) * math.log(10.0))
-    else:
-        bl = b * math.log(10.0)
-        # this normalisation is already per unit log10 m, so subtract the ln(ln 10) added below for
-        # both branches; log_ev is then continuous at b -> 0+
-        log_norm = math.log(bl) + bl * lo - math.log(-math.expm1(-bl * (hi - lo))) - math.log(math.log(10.0))
+    # normalisation per unit log10 m; the ln(ln 10) below converts the evidence to the historical convention
+    log_norm = mass_log_norm(prior_shape, b, lo, hi) - math.log(math.log(10.0))
     log_ev = float(mx + math.log(w.mean()) + log_norm + math.log(math.log(10.0)))
 
     draws = _derived(lm, u, delta, elev)
@@ -648,7 +729,13 @@ def run_scenario(
         "flash_loglik": flash_ll,
         "log_weight": logw,
         "log10_flash_energy_pred": flash_pred,
-        "crater_size_residual_dex": s - y,
+        "crater_size_residual_dex": s_final - y,
+        # collapse (collapse.py): simple-equivalent rim, excavation (transient) diameter, eta, onset, regime
+        "log10_simple_rim_m": s,
+        "log10_transient_diameter_m": s - math.log10(pkg.rim_factor),
+        "collapse_eta": eta_c,
+        "log10_complex_onset_m": s_star,
+        "is_complex": (s_final > s_star).astype(np.int64),
     })
     p_el = pop.sample_elev(n, rng)
     if coherent:
@@ -671,3 +758,21 @@ def run_scenario(
         "log10_target_density_kg_m3": np.log10(p_rho),
     }
     return ScenarioResult(population, package, draws, w, ess, log_ev, prior)
+
+
+def _typical_log10_mass(d_obs_m: float, pkg, gravity_m_s2: float, model: ModelForm) -> float:
+    """log10 mass of a typical impactor (18 km/s, 45 deg, 2500 kg/m3, mid target) for the observed crater; used
+    only to choose the proposal tilt for a non-power-law mass prior."""
+    s = math.log10(d_obs_m)
+    if model.collapse:
+        lo, hi = _collapse.onset_range_m(gravity_m_s2, model.collapse_onset_rim_m)
+        eta = 0.5 * sum(model.collapse_eta)
+        s = float(_collapse.to_simple(np.array([s]), eta, 0.5 * math.log10(lo * hi))[0])
+    k1, k2, mu, kr, _ = pkg.arrays()
+    c = REGOLITH if d_obs_m < 100.0 else FRACTURED
+    rho, ystr = class_properties(np.array([c]), np.array([0.5]), np.array([0.5]))
+    lm = solve_log10_m(np.array([s]), rho_t=rho, y_eff=ystr, k1=k1[[c]], k2=k2[[c]], mu=mu[[c]], kr=kr[[c]],
+                       u_m_s=np.array([18_000.0]), delta=np.array([2500.0]), g=gravity_m_s2,
+                       density_ratio=pkg.density_ratio, nu=np.array([1.0 / 3.0]), elev_deg=np.array([45.0]),
+                       angle_q=np.array([0.75]), rim_factor=pkg.rim_factor)[0]
+    return float(lm[0]) if np.isfinite(lm[0]) else 3.0 * s

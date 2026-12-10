@@ -16,6 +16,13 @@ function mount(container, width, height) {
   return svg;
 }
 
+// enough decimals that neighbouring ticks never print the same label
+function tickDigits(ticks) {
+  if (ticks.length < 2) return 1;
+  const step = Math.abs(ticks[1] - ticks[0]);
+  return Math.min(4, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
+}
+
 function niceTicks(lo, hi, count = 5) {
   if (!(hi > lo)) return [lo];
   const span = hi - lo;
@@ -37,7 +44,7 @@ function drawFrame(svg, m, x, y, xTicks, yTicks, fmtX, fmtY, tickClass = "tick-l
     }));
     svg.appendChild(svgEl("text", {
       x: px, y: m.top + m.h + 15, "text-anchor": "middle", class: tickClass,
-    })).textContent = fmtX(t);
+    })).textContent = String(fmtX(t)).replace(/^-/, "\u2212");
   }
   for (const t of yTicks) {
     const py = m.top + y(t);
@@ -46,7 +53,7 @@ function drawFrame(svg, m, x, y, xTicks, yTicks, fmtX, fmtY, tickClass = "tick-l
     }));
     svg.appendChild(svgEl("text", {
       x: m.left - 6, y: py + 3.5, "text-anchor": "end", class: tickClass,
-    })).textContent = fmtY(t);
+    })).textContent = String(fmtY(t)).replace(/^-/, "\u2212");
   }
   svg.appendChild(svgEl("line", {
     x1: m.left, x2: m.left + m.w, y1: m.top + m.h, y2: m.top + m.h,
@@ -183,11 +190,12 @@ export function histogram(container, { edges, counts, xLabel, median: med,
   const cMax = Math.max(...counts, ...(prior || []), 1);
   const x = (v) => ((v - xLo) / (xHi - xLo)) * m.w;
   const y = (c) => m.h - (c / cMax) * (m.h - 6);
-  const xTicks = niceTicks(xLo, xHi, 5);
+  let xTicks = niceTicks(xLo, xHi, 5);
+  if (xTicks.length > 6) xTicks = xTicks.filter((_, i) => i % 2 === 0);
   const yTicks = niceTicks(0, cMax, 3);
 
   drawFrame(svg, m, x, y, xTicks, yTicks,
-            (t) => t.toFixed(1), (t) => Math.round(t));
+            (t) => t.toFixed(tickDigits(xTicks)), (t) => Math.round(t));
 
   const rects = [];
   counts.forEach((c, i) => {
@@ -344,7 +352,7 @@ export function scatter(container, { xs, ys, xLabel, yLabel, xMedian = null,
 export function lineChart(container, { xs, series, xLabel, yLabel, yTarget =
     null, logX = false, width = 640, height = 280, fmtX = null }) {
   const svg = mount(container, width, height);
-  const m = plotBox(width, height, { left: 56, right: 16, top: 32, bottom: 46 });
+  const m = plotBox(width, height, { left: 56, right: 16, top: 14, bottom: 46 });
   const allY = series.flatMap((s) => s.ys).concat(yTarget !== null ? [yTarget] : []);
   const xLo = Math.min(...xs), xHi = Math.max(...xs);
   const yLo = Math.min(...allY), yHi = Math.max(...allY);
@@ -362,7 +370,7 @@ export function lineChart(container, { xs, series, xLabel, yLabel, yTarget =
   drawFrame(svg, m, x, y, xTicks, yTicks,
             (t) => (fmtX ? fmtX(t) : logX ? String(t) :
                    String(Math.round(t / 1000)) + "k"),
-            (t) => t.toFixed(yDigits));
+            (t) => (yTicks.every((v) => Math.abs(v - Math.round(v)) < 1e-9) ? Math.round(t).toLocaleString("en-US") : t.toFixed(yDigits)));
 
   if (yTarget !== null) {
     svg.appendChild(svgEl("line", {
@@ -381,16 +389,19 @@ export function lineChart(container, { xs, series, xLabel, yLabel, yTarget =
     svg.appendChild(svgEl("polyline", {
       points: pts, fill: "none", class: `series-line ${si ? "s" + (si + 1) : ""}`,
     }));
-    const lx = m.left + 4 + (si % 5) * 112;
-    const ly = 14;
-    svg.appendChild(svgEl("line", {
-      x1: lx, x2: lx + 14, y1: ly - 3, y2: ly - 3,
-      class: `series-line ${si ? "s" + (si + 1) : ""}`,
-    }));
-    svg.appendChild(svgEl("text", {
-      x: lx + 18, y: ly, class: "legend-label",
-    })).textContent = s.name;
   });
+  // legend as wrapped HTML below the plot, so entries never collide at any width
+  const legend = document.createElement("div");
+  legend.className = "chart-legend";
+  series.forEach((s, si) => {
+    const item = document.createElement("span");
+    item.className = "chart-legend-item";
+    const sw = document.createElement("span");
+    sw.className = `chart-legend-swatch c${si + 1}`;
+    item.append(sw, document.createTextNode(s.name));
+    legend.appendChild(item);
+  });
+  container.appendChild(legend);
   axisTitles(svg, m, xLabel, yLabel);
 
   const inspectGroup = svg.appendChild(svgEl("g", { class: "inspect-layer", style: "pointer-events: none;" }));
@@ -454,8 +465,8 @@ export function stripPlot(container, { groups, yTarget = 1, yLabel,
     y2: m.top + y(yTarget), class: "target-line",
   }));
   svg.appendChild(svgEl("text", {
-    x: m.left + m.w - 4, y: m.top + y(yTarget) - 5,
-    "text-anchor": "end", class: "tick-label",
+    x: m.left + 6, y: m.top + y(yTarget) - 5,
+    "text-anchor": "start", class: "tick-label",
   })).textContent = "exact agreement (1.00)";
 
   const plottedPoints = [];
@@ -522,12 +533,14 @@ export function profileChart(container, { radii, curves, observed = null,
   const hMax = Math.max(1, ...all) * 1.15;
   const x = (r) => (r / rMax) * m.w;
   const y = (h) => m.h - ((h - hMin) / (hMax - hMin)) * m.h;
+  const hKm = Math.max(Math.abs(hMin), Math.abs(hMax)) >= 2000;
+  if (yLabel === "elevation (m)" && hKm) yLabel = "elevation (km)";
   const rTicks = niceTicks(0, rMax, 4);
   const hTicks = niceTicks(hMin, hMax, 4);
 
   drawFrame(svg, m, x, y, rTicks, hTicks,
             (t) => (useKm ? (t / 1000).toFixed(rMax >= 20000 ? 0 : 1) : t.toFixed(0)),
-            (t) => (Math.abs(t) >= 10000 ? (t / 1000).toFixed(1) + "k" : t.toFixed(0)));
+            (t) => (hKm ? Number((t / 1000).toFixed(2)).toLocaleString("en-US") : Math.round(t).toLocaleString("en-US")));
 
   svg.appendChild(svgEl("line", {
     x1: m.left, x2: m.left + m.w, y1: m.top + y(0), y2: m.top + y(0),

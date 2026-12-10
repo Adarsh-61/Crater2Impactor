@@ -1,0 +1,321 @@
+{
+ "about": "Lunar hydrocode craters with known impactors, vertical incidence, g = 1.62. (1) Li & Yue (2026), JGR Planets, doi:10.1029/2025JE009537: SALEc-2D, block acoustic fluidisation, dunite projectile at 14 km/s into 50 km granite over dunite; the 25 runs of the two parameter groups the authors selected against lunar morphology (gamma_beta 200-300 with gamma_eta 0.03; gamma_beta 200 with gamma_eta 0.00375-0.0075; abstract as given by Semantic Scholar). Values embedded in data_viewer.html of Zenodo 10.5281/zenodo.21977944 (CC-BY 4.0), retrieved 2026-11-12; rim = 2 x rim radius. (2) Rajsic, Johnson, Collins & Hay (2024), JGR Planets 129, e2024JE008562, Supporting Information Table S5, lunar block: iSALE, Melosh acoustic fluidisation (r 1.25, Q 50, e 0.025, lambda 0.2a), 15 km/s; impactor material as in Johnson et al. (2018), taken as dunite 3320 kg/m3 (not re-read).",
+ "role": "DEVELOPMENT for the collapse exponent of release 2.2 (collapse.py). Both suites were held out for the frozen test of release 2.1's prior, which they rejected; after that use they are spent as held-out data. The Davison & Collins (2022) lunar suite, the third development suite, is not redistributed here.",
+ "rows": [
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 2000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.00375,
+   "final_rim_diameter_km": 37.5,
+   "depth_km": 4.495
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 2000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.0075,
+   "final_rim_diameter_km": 36.5,
+   "depth_km": 4.6
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 2000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 33.6,
+   "depth_km": 5.154
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 2000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 250.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 35.0,
+   "depth_km": 3.949
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 2000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 300.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 36.2,
+   "depth_km": 3.195
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 4000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.00375,
+   "final_rim_diameter_km": 72.4,
+   "depth_km": 5.792
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 4000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.0075,
+   "final_rim_diameter_km": 69.6,
+   "depth_km": 6.12
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 4000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 64.6,
+   "depth_km": 6.178
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 4000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 250.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 66.4,
+   "depth_km": 4.93
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 4000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 300.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 68.6,
+   "depth_km": 4.195
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 6000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.00375,
+   "final_rim_diameter_km": 105.3,
+   "depth_km": 6.751
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 6000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.0075,
+   "final_rim_diameter_km": 99.9,
+   "depth_km": 6.901
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 6000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 92.7,
+   "depth_km": 7.152
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 6000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 250.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 96.0,
+   "depth_km": 5.984
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 6000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 300.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 98.1,
+   "depth_km": 5.07
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 8000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.00375,
+   "final_rim_diameter_km": 137.2,
+   "depth_km": 7.404
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 8000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.0075,
+   "final_rim_diameter_km": 131.6,
+   "depth_km": 7.778
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 8000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 122.0,
+   "depth_km": 7.973
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 8000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 250.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 127.6,
+   "depth_km": 6.751
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 8000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 300.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 130.0,
+   "depth_km": 5.766
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 10000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.00375,
+   "final_rim_diameter_km": 166.5,
+   "depth_km": 7.939
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 10000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.0075,
+   "final_rim_diameter_km": 161.0,
+   "depth_km": 7.78
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 10000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 200.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 150.0,
+   "depth_km": 7.409
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 10000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 250.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 154.5,
+   "depth_km": 6.206
+  },
+  {
+   "suite": "li_yue2026",
+   "impactor_diameter_m": 10000.0,
+   "velocity_km_s": 14.0,
+   "impactor_density_kg_m3": 3320.0,
+   "gamma_beta": 300.0,
+   "gamma_eta": 0.03,
+   "final_rim_diameter_km": 162.0,
+   "depth_km": 5.306
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 250.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 5.15,
+   "depth_km": 1.04
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 500.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 9.24,
+   "depth_km": 1.82
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 1000.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 17.1,
+   "depth_km": 2.98,
+   "note": "radius printed as 0.25 km in Table S5; read as 0.5 km (the series doubles)"
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 2000.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 39.0,
+   "depth_km": 2.8
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 5000.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 80.25,
+   "depth_km": 5.25
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 10000.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 166.0,
+   "depth_km": 8.0
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 20000.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 342.0,
+   "depth_km": 8.5
+  },
+  {
+   "suite": "rajsic2024",
+   "impactor_diameter_m": 50000.0,
+   "velocity_km_s": 15.0,
+   "impactor_density_kg_m3": 3320.0,
+   "final_rim_diameter_km": 822.66,
+   "depth_km": 11.25
+  }
+ ]
+}

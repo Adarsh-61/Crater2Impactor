@@ -20,14 +20,15 @@ from app.api_v2 import router  # noqa: E402
 
 STATIC = REPO / "app" / "static"
 app = FastAPI(title="Crater2Impactor",
-              description="Impactor Parameter Estimation from Lunar Impact Craters. Explicit-prior Bayesian inference of impactor properties from simple lunar craters.")
+              description="Impactor Parameter Estimation from Lunar Impact Craters. Explicit-prior Bayesian inference of impactor properties from lunar craters and basins.")
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
 
 def _page(name: str):
+    # pages are revalidated on every visit so a new release shows at once; assets carry a version query instead
     def handler() -> FileResponse:
-        return FileResponse(STATIC / name)
+        return FileResponse(STATIC / name, headers={"Cache-Control": "no-cache"})
     return handler
 
 

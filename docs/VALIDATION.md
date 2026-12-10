@@ -1,6 +1,6 @@
 # Validation report (generated)
 
-Generated from `results/benchmarks_v2.json` by `scripts/write_validation_doc.py`. Benchmark run 2026-11-05T00:49:35Z, script sha256 d2cbb8d07657, Python 3.11.9, NumPy 2.4.6, quick=False.
+Generated from `results/benchmarks_v2.json` by `scripts/write_validation_doc.py`. Benchmark run 2026-12-10T01:46:43Z, script sha256 2320da770aa3, Python 3.11.9, NumPy 2.4.6, quick=False.
 
 Test types:
 
@@ -32,7 +32,7 @@ Only P, W and L involve real measurements. **None of them measures per-crater ac
 | Falcon 9 second stage 2025-010D | B | 18.0 | 21.0 [12.0, 36.4] | -0.067 | 3900–4900 | 2.72e+03 [5.1e+02, 2.1e+04] | -0.209 | 0.67 |
 
 Quality A/B (n = 11): forward median residual +0.018 dex, inside 90%: 11/11. Inverse median mass error +0.081 dex, inside 90%: 11/11.
-Spread: forward RMS residual 0.045 dex, inverse RMS mass error 0.169 dex; SD of the PIT values 0.13 (0.29 for calibrated intervals; smaller means the intervals are wider than these errors need). Events no session had examined before the test (held out): 0.
+Spread: forward RMS residual 0.045 dex, inverse RMS mass error 0.169 dex; SD of the PIT values 0.13 (0.29 for calibrated intervals; smaller means the intervals are wider than these errors need). Events not examined before the test (held out): 0.
 Excluded: grail_a (grazing (2 deg) impact into a slope: outside point-source validity); ladee (upper bound only; low angle not given).
 
 Caveats:
@@ -68,9 +68,9 @@ Sensitivity (LPI 2007 package):
 | completeness 8 m | 26 | 21.5 | +0.080 [-0.078, +0.211] |
 | flux slope b0 = 0.87 | 34 | 24.9 | +0.105 [-0.055, +0.239] |
 | flux slope b0 = 0.93 | 34 | 42.8 | +0.006 [-0.138, +0.146] |
-| 2020 NAC survey (exposure 7.9e6, n>=16 m: 5, >=17: 4, >=18: 3, >=19: 2, >=43: 1; digitised R04) | 5 | 6.7 | -0.016 [-0.206, +0.170] |
+| 2020 NAC survey (exposure 7.9e6, n>=16 m: 5, >=17: 4, >=18: 3, >=19: 2, >=43: 1; digitised from Speyerer et al. (2020), LPSC 51, Abstract #2369) | 5 | 6.7 | -0.016 [-0.206, +0.170] |
 
-Factor 1/4 (NEOMOD3 finds the D>10 m flux ~4x below the bolide estimate, R12 s5.4) to x2 (luminous-efficiency envelope 5-20%, R06). Fit supported for impactor diameters ~1-10 m; 7-40 m lunar craters need ~0.1-0.6 m bodies, so the law is extrapolated. Lunar flash flux at 30 g (Suggs et al. 2014, R08) is within ~30% of the extrapolation.
+Factor 1/4 (NEOMOD3 finds the D>10 m flux ~4x below the bolide estimate, Nesvorny et al. 2024 Sect. 5.4) to x2 (luminous-efficiency envelope 5-20%, Brown et al. 2002). Fit supported for impactor diameters ~1-10 m; 7-40 m lunar craters need ~0.1-0.6 m bodies, so the law is extrapolated. Lunar flash flux at 30 g (Suggs et al. 2014) is within ~30% of the extrapolation.
 
 Exposure and counts were digitised from Speyerer et al. (2016) Fig. 2, because the Methods are paywalled. Flux and crater-size normalisation are degenerate, so this test checks consistency and constrains one combination.
 
@@ -105,11 +105,11 @@ Leave-one-out log-RMSE of local regolith thickness (54 measurements): interpolat
 
 | Crater (m) | fiber q05/q50/q95 | independent | max diff (dex) |
 |---|---|---|---|
-| 10.0 | 0.35 / 0.99 / 1.66 | 0.35 / 0.99 / 1.66 | 0.004 |
-| 120.0 | 3.56 / 4.29 / 5.10 | 3.55 / 4.29 / 5.10 | 0.005 |
-| 1500.0 | 7.37 / 8.08 / 8.83 | 7.37 / 8.08 / 8.83 | 0.004 |
-| 30.0 | 1.39 / 2.41 / 3.23 | 1.39 / 2.41 / 3.23 | 0.006 |
-| 300.0 | 4.56 / 5.37 / 6.18 | 4.56 / 5.37 / 6.17 | 0.007 |
+| 10.0 | 0.37 / 1.01 / 1.68 | 0.37 / 1.01 / 1.68 | 0.003 |
+| 120.0 | 3.58 / 4.32 / 5.13 | 3.58 / 4.32 / 5.13 | 0.005 |
+| 1500.0 | 7.36 / 8.03 / 8.95 | 7.36 / 8.02 / 8.95 | 0.001 |
+| 30.0 | 1.45 / 2.44 / 3.26 | 1.44 / 2.44 / 3.26 | 0.004 |
+| 300.0 | 4.59 / 5.40 / 6.21 | 4.60 / 5.40 / 6.20 | 0.008 |
 
 ## C. In-model calibration
 
@@ -117,15 +117,15 @@ Importance-sampling draws per crater: 30,000.
 
 | Truth set | quantity | 90% coverage (±MC se) | 68% coverage | envelope coverage | median 90% width (dex) | n |
 |---|---|---|---|---|---|---|
-| truth package lpi2007, engine averages all three | log10_mass_kg | 0.932 ± 0.022 | 0.684 | 0.955 | 1.56 | 133 |
-| truth package lpi2007, engine averages all three | log10_energy_j | 0.932 ± 0.022 | 0.692 | 0.940 | 1.48 | 133 |
-| truth package lpi2007, engine averages all three | log10_velocity_m_s | 0.895 ± 0.027 | 0.677 | 0.902 | 0.50 | 133 |
-| truth package holsapple2003, engine averages all three | log10_mass_kg | 0.932 ± 0.022 | 0.684 | 0.947 | 1.56 | 133 |
-| truth package holsapple2003, engine averages all three | log10_energy_j | 0.917 ± 0.024 | 0.669 | 0.925 | 1.48 | 133 |
-| truth package holsapple2003, engine averages all three | log10_velocity_m_s | 0.902 ± 0.026 | 0.692 | 0.910 | 0.50 | 133 |
-| truth package impacts2022, engine averages all three | log10_mass_kg | 0.887 ± 0.027 | 0.602 | 0.940 | 1.56 | 133 |
-| truth package impacts2022, engine averages all three | log10_energy_j | 0.887 ± 0.027 | 0.647 | 0.902 | 1.48 | 133 |
-| truth package impacts2022, engine averages all three | log10_velocity_m_s | 0.917 ± 0.024 | 0.654 | 0.932 | 0.50 | 133 |
+| truth package lpi2007, engine averages all three | log10_mass_kg | 0.940 ± 0.021 | 0.744 | 0.955 | 1.56 | 133 |
+| truth package lpi2007, engine averages all three | log10_energy_j | 0.932 ± 0.022 | 0.699 | 0.940 | 1.49 | 133 |
+| truth package lpi2007, engine averages all three | log10_velocity_m_s | 0.910 ± 0.025 | 0.699 | 0.917 | 0.50 | 133 |
+| truth package holsapple2003, engine averages all three | log10_mass_kg | 0.917 ± 0.024 | 0.692 | 0.940 | 1.56 | 133 |
+| truth package holsapple2003, engine averages all three | log10_energy_j | 0.887 ± 0.027 | 0.729 | 0.917 | 1.49 | 133 |
+| truth package holsapple2003, engine averages all three | log10_velocity_m_s | 0.902 ± 0.026 | 0.662 | 0.910 | 0.50 | 133 |
+| truth package impacts2022, engine averages all three | log10_mass_kg | 0.895 ± 0.027 | 0.609 | 0.940 | 1.56 | 133 |
+| truth package impacts2022, engine averages all three | log10_energy_j | 0.835 ± 0.032 | 0.624 | 0.910 | 1.49 | 133 |
+| truth package impacts2022, engine averages all three | log10_velocity_m_s | 0.880 ± 0.028 | 0.639 | 0.887 | 0.50 | 133 |
 
 ## R. Robustness under misspecification
 
@@ -133,31 +133,31 @@ Importance-sampling draws per crater: 30,000.
 
 | Truth set | quantity | 90% coverage (±MC se) | 68% coverage | envelope coverage | median 90% width (dex) | n |
 |---|---|---|---|---|---|---|
-| angle law q=1.3 (steeper than declared 0.5-1.0) | log10_mass_kg | 0.908 ± 0.018 | 0.688 | 0.940 | 1.56 | 250 |
-| angle law q=1.3 (steeper than declared 0.5-1.0) | log10_energy_j | 0.900 ± 0.019 | 0.688 | 0.924 | 1.48 | 250 |
-| angle law q=1.3 (steeper than declared 0.5-1.0) | log10_velocity_m_s | 0.928 ± 0.016 | 0.736 | 0.932 | 0.50 | 250 |
-| model-form residual 0.2 dex (declared 0.1) | log10_mass_kg | 0.444 ± 0.031 | 0.288 | 0.508 | 1.56 | 250 |
-| model-form residual 0.2 dex (declared 0.1) | log10_energy_j | 0.452 ± 0.031 | 0.256 | 0.492 | 1.48 | 250 |
-| model-form residual 0.2 dex (declared 0.1) | log10_velocity_m_s | 0.908 ± 0.018 | 0.656 | 0.908 | 0.50 | 250 |
-| 30% secondaries, engine assumes primaries only | log10_mass_kg | 0.640 ± 0.030 | 0.488 | 0.652 | 1.56 | 250 |
-| 30% secondaries, engine assumes primaries only | log10_energy_j | 0.928 ± 0.016 | 0.736 | 0.960 | 1.49 | 250 |
-| 30% secondaries, engine assumes primaries only | log10_velocity_m_s | 0.608 ± 0.031 | 0.416 | 0.608 | 0.50 | 250 |
-| 30% secondaries, engine told P(secondary)=0.3 | log10_mass_kg | 0.868 ± 0.021 | 0.660 | 0.952 | 3.65 | 250 |
-| 30% secondaries, engine told P(secondary)=0.3 | log10_energy_j | 0.948 ± 0.014 | 0.764 | 0.964 | 1.81 | 250 |
-| 30% secondaries, engine told P(secondary)=0.3 | log10_velocity_m_s | 0.904 ± 0.019 | 0.660 | 0.960 | 2.06 | 250 |
-| meteoroid population, engine assumes asteroidal | log10_mass_kg | 0.888 ± 0.020 | 0.672 | 0.912 | 1.56 | 250 |
-| meteoroid population, engine assumes asteroidal | log10_energy_j | 0.896 ± 0.019 | 0.716 | 0.928 | 1.48 | 250 |
-| meteoroid population, engine assumes asteroidal | log10_velocity_m_s | 0.836 ± 0.023 | 0.592 | 0.836 | 0.50 | 250 |
+| angle law q=1.3 (steeper than declared 0.5-1.0) | log10_mass_kg | 0.920 ± 0.017 | 0.736 | 0.948 | 1.56 | 250 |
+| angle law q=1.3 (steeper than declared 0.5-1.0) | log10_energy_j | 0.904 ± 0.019 | 0.704 | 0.944 | 1.49 | 250 |
+| angle law q=1.3 (steeper than declared 0.5-1.0) | log10_velocity_m_s | 0.924 ± 0.017 | 0.736 | 0.924 | 0.50 | 250 |
+| model-form residual 0.2 dex (declared 0.1) | log10_mass_kg | 0.492 ± 0.032 | 0.340 | 0.556 | 1.56 | 250 |
+| model-form residual 0.2 dex (declared 0.1) | log10_energy_j | 0.480 ± 0.032 | 0.308 | 0.524 | 1.49 | 250 |
+| model-form residual 0.2 dex (declared 0.1) | log10_velocity_m_s | 0.920 ± 0.017 | 0.712 | 0.920 | 0.50 | 250 |
+| 30% secondaries, engine assumes primaries only | log10_mass_kg | 0.628 ± 0.031 | 0.488 | 0.664 | 1.57 | 250 |
+| 30% secondaries, engine assumes primaries only | log10_energy_j | 0.872 ± 0.021 | 0.724 | 0.904 | 1.49 | 250 |
+| 30% secondaries, engine assumes primaries only | log10_velocity_m_s | 0.640 ± 0.030 | 0.484 | 0.640 | 0.50 | 250 |
+| 30% secondaries, engine told P(secondary)=0.3 | log10_mass_kg | 0.924 ± 0.017 | 0.672 | 0.976 | 3.63 | 250 |
+| 30% secondaries, engine told P(secondary)=0.3 | log10_energy_j | 0.908 ± 0.018 | 0.744 | 0.972 | 1.83 | 250 |
+| 30% secondaries, engine told P(secondary)=0.3 | log10_velocity_m_s | 0.868 ± 0.021 | 0.652 | 0.924 | 2.05 | 250 |
+| meteoroid population, engine assumes asteroidal | log10_mass_kg | 0.872 ± 0.021 | 0.644 | 0.896 | 1.56 | 250 |
+| meteoroid population, engine assumes asteroidal | log10_energy_j | 0.908 ± 0.018 | 0.680 | 0.940 | 1.49 | 250 |
+| meteoroid population, engine assumes asteroidal | log10_velocity_m_s | 0.820 ± 0.024 | 0.604 | 0.828 | 0.50 | 250 |
 
 ## B. Baselines (common synthetic test set; truth drawn from the declared model set)
 
 | Method | quantity | 90% coverage | median abs error (dex) | median 90% width | interval score | time (s) |
 |---|---|---|---|---|---|---|
-| v2 engine (3 packages, global target) | mass | 0.897 | 0.338 | 1.56 | 2.09 | 84.6 |
-| v2 engine (3 packages, global target) | energy | 0.873 | 0.304 | 1.48 | 1.97 | 84.6 |
-| v2 engine (3 packages, global target) | velocity | 0.893 | 0.106 | 0.50 | 0.61 | 84.6 |
-| prior only (ignores crater) | velocity | 0.897 | 0.111 | 0.50 | 0.68 | 0.0 |
-| LPI-style point inverse (U=20 km/s, 45 deg, nominal target) | mass | 0.000 | 0.351 | 0.00 | 8.44 | 0.0 |
+| v2 engine (3 packages, global target) | mass | 0.883 | 0.309 | 1.56 | 2.09 | 88.4 |
+| v2 engine (3 packages, global target) | energy | 0.880 | 0.318 | 1.49 | 1.98 | 88.4 |
+| v2 engine (3 packages, global target) | velocity | 0.903 | 0.106 | 0.50 | 0.62 | 88.4 |
+| prior only (ignores crater) | velocity | 0.910 | 0.105 | 0.50 | 0.67 | 0.0 |
+| LPI-style point inverse (U=20 km/s, 45 deg, nominal target) | mass | 0.000 | 0.345 | 0.00 | 8.18 | 0.0 |
 
 n = 300, 30,000 importance-sampling draws per crater. Because the synthetic truth comes from the engine's own declared model set, this comparison favours the engine by construction; it is not evidence about real craters. The time column is wall-clock for the whole set and depends on machine load; the clean sequential per-crater timing is in results/comparison_original_vs_v2.json (runtime block). Velocity is never better than the prior-only baseline.
 

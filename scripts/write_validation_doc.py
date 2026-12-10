@@ -54,7 +54,7 @@ def main():
             w(f"Spread: forward RMS residual {s['forward_rms_log10_residual_AB']:.3f} dex, inverse RMS mass error "
               f"{s['inverse_rms_log10_error_AB']:.3f} dex; SD of the PIT values {s['inverse_pit_sd_AB']:.2f} (0.29 for "
               "calibrated intervals; smaller means the intervals are wider than these errors need). "
-              f"Events no session had examined before the test (held out): {s['n_held_out']}.")
+              f"Events not examined before the test (held out): {s['n_held_out']}.")
         w("Excluded: " + "; ".join(f"{x['id']} ({x['reason']})" for x in b["excluded"]) + ".")
         w("\nCaveats:\n"
           f"- All impactors are hollow and travelled at {min(e['velocity_km_s'] for e in b['events']):.1f}–"

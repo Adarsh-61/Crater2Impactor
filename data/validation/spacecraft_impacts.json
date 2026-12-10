@@ -1,5 +1,5 @@
 {
- "about": "Lunar artificial impacts with independently known impactor mass, speed and elevation and a measured crater (built by audit/research/experiments/s40i/build_spacecraft_impacts.py from the pre-registered session-10 anchor set; sources per event in 'source', reading depth in audit/research/lit_s10/artificial_impacts_sources.md). All are hollow, slow (1.6-2.9 km/s) spacecraft: outside the compact hypervelocity regime of point-source scaling. 'held_out' is true only for events that no session had examined before the test was run.",
+ "about": "Lunar artificial impacts with independently known impactor mass, speed and elevation and a measured crater (a pre-registered anchor set; sources per event in 'source'). All are hollow, slow (1.6-2.9 km/s) spacecraft: outside the compact hypervelocity regime of point-source scaling. 'held_out' is true only for events that had not been examined before the test was run.",
  "events": [
   {
    "id": "apollo13_sivb",
@@ -21,7 +21,7 @@
    "source": "ground_truth_events.json + LROC featured site (s10)",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "sigma_mf = 0.10 dex was set in session 3 (experiment E1) with knowledge of this crater. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "sigma_mf = 0.10 dex was set with knowledge of this crater. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "bulk_density_kg_m3": 23,
    "bulk_density_source": "G09",
    "held_out": false
@@ -46,7 +46,7 @@
    "source": "ground_truth_events.json + LROC featured site (s10)",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "sigma_mf = 0.10 dex was set in session 3 (experiment E1) with knowledge of this crater. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "sigma_mf = 0.10 dex was set with knowledge of this crater. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "bulk_density_kg_m3": 23,
    "bulk_density_source": "G09",
    "held_out": false
@@ -70,7 +70,7 @@
    "source": "ground_truth_events.json",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "sigma_mf = 0.10 dex was set in session 3 (experiment E1) with knowledge of this crater. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "sigma_mf = 0.10 dex was set with knowledge of this crater. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "bulk_density_kg_m3": 23,
    "bulk_density_source": "G09",
    "held_out": false
@@ -91,10 +91,10 @@
    "lon": -11.8245,
    "cluster": "sivb",
    "quality": "A",
-   "source": "lit_s10 compilation: NSSDC energy and speed, LROC featured site",
+   "source": "NSSDC energy and speed, LROC featured site",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "new in session 10; no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "added during development; no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "bulk_density_kg_m3": 23,
    "bulk_density_source": "G09 (same S-IVB design)",
    "held_out": false
@@ -115,10 +115,10 @@
    "lon": -12.330699999999979,
    "cluster": "sivb",
    "quality": "A",
-   "source": "lit_s10 compilation: NSSDC energy and speed, LROC featured site",
+   "source": "NSSDC energy and speed, LROC featured site",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "new in session 10; no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "added during development; no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "bulk_density_kg_m3": 23,
    "bulk_density_source": "G09 (same S-IVB design)",
    "held_out": false
@@ -143,7 +143,7 @@
    "source": "JPL TR 32-700; LROC featured site 21 and post 52",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "held_out": false
   },
   {
@@ -162,10 +162,10 @@
    "lon": 21.4806,
    "cluster": "ranger",
    "quality": "B",
-   "source": "lit_s10 compilation: JPL mission reports, LROC featured sites",
+   "source": "JPL mission reports, LROC featured sites",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "new in session 10; no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "added during development; no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "held_out": false
   },
   {
@@ -184,10 +184,10 @@
    "lon": 24.788,
    "cluster": "ranger",
    "quality": "A",
-   "source": "lit_s10 compilation: JPL mission reports, LROC featured sites",
+   "source": "JPL mission reports, LROC featured sites",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "new in session 10; no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "added during development; no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "held_out": false
   },
   {
@@ -206,10 +206,10 @@
    "lon": -2.38839999999999,
    "cluster": "ranger",
    "quality": "A",
-   "source": "lit_s10 compilation: JPL mission reports, LROC featured sites",
+   "source": "JPL mission reports, LROC featured sites",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "new in session 10; no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "added during development; no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "held_out": false
   },
   {
@@ -228,10 +228,10 @@
    "lon": -48.7093,
    "cluster": "lcross",
    "quality": "B",
-   "source": "ground_truth_events.json; mass: Marshall et al. 2011 (separation mass, flight data), s40i",
+   "source": "ground_truth_events.json; mass: Marshall et al. 2011 (separation mass, flight data)",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "held_out": false
   },
   {
@@ -256,7 +256,7 @@
    "source": "ground_truth_events.json",
    "velocity_sigma_rel": 0.02,
    "elev_sigma_deg": 3.0,
-   "development_use": "no default parameter was set from it. All 11 anchors were examined in sessions 10-40 and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
+   "development_use": "no default parameter was set from it. All 11 anchors were examined during development and fit the opt-in SIGMA_MF_ARTIFICIAL table (engine/calibration.py), which is not a default.",
    "held_out": false
   }
  ],

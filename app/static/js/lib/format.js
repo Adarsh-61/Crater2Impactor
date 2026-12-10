@@ -18,9 +18,11 @@ export function fmtSI(value, unit = "", digits = 3) {
     const mant = v / 10 ** exp;
     text = `${mant.toFixed(2)}e${exp}`;
   } else if (Math.abs(v - Math.round(v)) < 1e-6) {
-    text = Math.round(v).toString();
+    text = Math.round(v).toLocaleString("en-US");
   } else if (abs >= 100) {
-    text = v.toFixed(Math.max(0, digits - 3));
+    text = Number(v.toFixed(Math.max(0, digits - 3))).toLocaleString("en-US");
+  } else if (abs >= 10) {
+    text = v.toFixed(Math.max(0, digits - 2));
   } else if (abs >= 1) {
     text = v.toFixed(Math.max(0, digits - 1));
   } else {
@@ -60,10 +62,10 @@ export function quantile(arr, q) {
 export function fmtSciHTML(value, digits = 2) {
   if (!isFinite(value) || value === 0) return "0";
   const abs = Math.abs(value);
-  if (abs >= 0.01 && abs < 1e4) return value.toFixed(digits);
+  if (abs >= 0.01 && abs < 1e4) return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const exp = Math.floor(Math.log10(abs));
   const mant = (value / 10 ** exp).toFixed(digits);
-  return `${mant} &times; 10<sup>${exp}</sup>`;
+  return `<span class="nw">${mant} &times; 10<sup>${exp}</sup></span>`;
 }
 
 export function fmtEnergyTNT(megatons, digits = 2) {
@@ -73,7 +75,7 @@ export function fmtEnergyTNT(megatons, digits = 2) {
     if (pt >= 1e3) {
       const exp = Math.floor(Math.log10(pt));
       const mant = (pt / 10 ** exp).toFixed(2);
-      return `${mant} &times; 10<sup>${exp}</sup> Pt TNT`;
+      return `<span class="nw">${mant} &times; 10<sup>${exp}</sup> Pt TNT</span>`;
     }
     return `${pt.toFixed(digits)} Pt TNT`;
   } else if (megatons >= 1e6) {

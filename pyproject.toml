@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crater2impactor"
-version = "2.1.0"
+version = "2.2.0"
 description = "Crater2Impactor: Impactor Parameter Estimation from Lunar Impact Craters"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -26,4 +26,3 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
-testpaths = ["INTERNAL_ONLY/tests"]

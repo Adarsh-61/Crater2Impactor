@@ -11,6 +11,7 @@
   --blue: #1d5e7b;
   --blue-deep: #13445a;
   --blue-pale: #edf5f8;
+  --surface: #f5f7f7;
   --ochre: #965f1a;
   --green: #2d7a58;
   --red: #a83832;
@@ -1363,3 +1364,199 @@ h1, h2, h3, h4, p, hr, ul, ol { margin: 0 0 16px 0; padding: 0; }
 .pkg-option input { width: auto; margin: 0; }
 .prior-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .observed-line { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 3; }
+
+/* ---- form notes, layout helpers and calm notices ---------------------------------------------- */
+.form-note, .doc-section p.form-note {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 4px 0 10px 0;
+  text-align: left;
+}
+.form-field.span-2 { grid-column: span 2; }
+.btn-submit { margin-top: 18px; }
+.scientific-table th.col-bar { min-width: 70px; }
+.figure-caption.caption-left { margin-top: 10px; text-align: left; }
+.diagnostics-section { margin-top: 36px; }
+.diagnostics-deck { margin-top: 14px; }
+.measurements-line { font-family: var(--sans); font-size: 13.5px; color: var(--ink); margin-bottom: 12px; }
+.section-subtext.tight { margin-bottom: 6px; }
+
+/* errors and limits read as notices, not alarms */
+.warnbox {
+  border-left: 3px solid var(--warn);
+  background: var(--surface);
+  padding: 10px 14px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.warnbox[hidden] { display: none; }
+.status.weakly-constrained, .status.prior-dominated, .status.prior-saturated { color: var(--muted); }
+.status.partly-constrained, .status.degenerate, .status.prior-dependent { color: var(--ochre); }
+.status.data-informed { color: var(--green); }
+
+@media (max-width: 720px) {
+  .form-field.span-2 { grid-column: auto; }
+}
+
+/* the parameter table needs the full column width below the shell width */
+@media (max-width: 1180px) {
+  .inference-columns { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+.panel-title { margin: 0 0 14px 0; }
+.check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.check-row input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.check-row label { margin: 0; font-size: 13px; color: var(--soft); cursor: pointer; }
+.figure-svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+.figure-svg.narrow { max-width: 560px; margin: 0 auto; }
+.feedback-frame { height: 700px; width: 100%; border: none; margin-top: 16px; }
+
+/* body prose is justified on wide screens, left-aligned on phones where justified lines open gaps */
+.doc-section > p, .page-intro + p, .table-summary-note { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+
+/* label/value rows: fixed label share, values right-aligned in their own column */
+.diag-item .diag-label, .diag-item .k, .kv-row .k { flex: 0 0 44%; min-width: 0; color: var(--soft); font-size: 12.5px; }
+.diag-item .diag-val, .diag-item .v, .kv-row .v { flex: 1 1 0; min-width: 0; text-align: right; }
+/* numeric headers may wrap; cells keep their numbers on one line */
+.scientific-table th.numeric { white-space: normal; }
+/* consecutive field grids keep the same spacing as the rows inside a grid */
+.form-grid-3 + .form-grid-3, .form-grid-2 + .form-grid-3, .form-grid-3 + .form-grid-2 { margin-top: 12px; }
+/* figures keep a readable drawing size on phones; the frame scrolls sideways instead */
+@media (max-width: 640px) {
+  .method-diagram-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-left: 8px; padding-right: 8px; }
+  .method-diagram-wrap .figure-svg { min-width: 640px; }
+  .method-diagram-wrap .figure-svg.narrow { min-width: 480px; }
+  .method-diagram-wrap > svg:not(.figure-svg) { min-width: 640px; }
+}
+
+/* numbers and their units never break across lines */
+.nw { white-space: nowrap; }
+
+/* short plain notes under the result sentence (replaces the old callout box) */
+.result-notes { list-style: none; margin: 10px 0 0 0; padding: 0; width: 100%; }
+.result-notes li { position: relative; padding-left: 26px; margin: 0 0 6px 0; font-size: 14px; line-height: 1.6; color: var(--soft); text-align: justify; hyphens: auto; }
+.result-notes li::before { content: "\2192"; position: absolute; left: 4px; top: 0; color: var(--muted); }
+.result-notes[hidden] { display: none; }
+
+.pair-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-field.span-3 { grid-column: 1 / -1; }
+.check-field .check-row { margin-top: 4px; align-items: flex-start; }
+.check-field .check-row label { line-height: 1.45; }
+.narrow-table { max-width: 560px; }
+
+/* desktop and laptop: tables fit their column without sideways scrolling */
+@media (min-width: 900px) {
+  .scientific-table, .compare-table { min-width: 0 !important; }
+  .table-wrap { overflow-x: visible; }
+}
+
+/* phones: wide tables become stacked cards, one row per card, heading beside each value */
+@media (max-width: 640px) {
+  .table-wrap:has(.stack-table) { border: none; overflow-x: visible; background: transparent; }
+  table.stack-table { min-width: 0 !important; width: 100%; }
+  table.stack-table thead { display: none; }
+  table.stack-table, table.stack-table tbody, table.stack-table tr, table.stack-table td { display: block; width: 100%; box-sizing: border-box; }
+  table.stack-table tr { border: 1px solid var(--line); margin: 0 0 10px 0; padding: 4px 0; background: var(--sheet); }
+  table.stack-table td { border-bottom: 1px solid var(--line) !important; padding: 7px 12px !important; text-align: right !important; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; white-space: normal !important; }
+  table.stack-table tr td:last-child { border-bottom: none !important; }
+  table.stack-table td[data-label]::before { content: attr(data-label); flex: 0 0 42%; text-align: left; font-family: var(--sans); font-weight: 600; font-size: 12px; color: var(--soft); }
+  table.stack-table td:first-child { font-weight: 600; }
+  table.stack-table td.col-bar, table.stack-table th.col-bar { display: none; }
+  table.stack-table td > br { display: none; }
+  table.stack-table td .sub-note { display: block; }
+}
+@media (max-width: 640px) {
+  table.stack-table td .cell-v { flex: 1 1 0; min-width: 0; text-align: right; }
+}
+/* one type family for all table text; figures stay aligned with tabular numerals */
+.scientific-table th.numeric, .scientific-table td.numeric { font-family: var(--sans); font-size: 13px; }
+.scientific-table .sub-note { font-family: var(--sans); }
+.diag-val, .kv-row .v { font-family: var(--sans); font-size: 13px; font-variant-numeric: tabular-nums; word-break: normal; overflow-wrap: anywhere; }
+.diag-item { align-items: baseline; }
+.clsbar { grid-template-columns: 170px 1fr 44px; }
+@media (max-width: 640px) { .clsbar { grid-template-columns: 120px 1fr 40px; } }
+@media (max-width: 640px) {
+  /* the first cell names the row: shown as the card title, without a repeated label */
+  table.stack-table td:first-child { display: block; text-align: left !important; background: var(--surface); font-size: 13.5px; }
+  table.stack-table td:first-child::before { display: none; }
+  table.stack-table td:first-child .cell-v { text-align: left; }
+  table.stack-table tr { padding: 0; }
+  /* two-column tables need no sideways scrolling */
+  .scientific-table:not(.stack-table) { min-width: 0 !important; }
+  .scientific-table:not(.stack-table) td.numeric { white-space: normal; }
+}
+.clsbar .pct { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  table.stack-table td.long-cell { display: block; text-align: left !important; }
+  table.stack-table td.long-cell::before { display: block; margin-bottom: 3px; }
+  table.stack-table td.long-cell .cell-v { text-align: left; }
+}
+@media (max-width: 640px) { table.stack-table td:first-child::before, table.stack-table td.long-cell:first-child::before { display: none; } }
+/* labels wrap instead of being cut off; one type family for labels, units and entries */
+.form-field .field-label { white-space: normal; overflow: visible; text-overflow: clip; display: block; line-height: 1.35; }
+.field-label .unit { font: 400 12px var(--sans); }
+.form-field input, .form-field input::placeholder { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.form-field input { font-size: 14px; }
+/* fields in one row line up at the bottom even when one label wraps */
+.form-grid-2, .form-grid-3 { align-items: end; }
+
+/* ---- one type family: monospace is no longer used anywhere ---- */
+:root { --mono: var(--sans); }
+.tick-label, .meta-subtext, .math-caption, .results-footer, .field-status { font-variant-numeric: tabular-nums; }
+.math-caption, .results-footer { font-size: 13px; color: var(--muted); }
+
+/* ---- status colours: green = set by the data, ochre = depends on assumptions,
+        grey = assumption only, red = not reliable ---- */
+.status.data-informed { color: var(--green); }
+.status.assumed { color: var(--ochre); }
+.status.prior-only { color: var(--muted); }
+.status.unreliable { color: var(--red); }
+
+/* ---- line-chart legend ---- */
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 8px 0 0; font-size: 12.5px; color: var(--ink); }
+.chart-legend-item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.chart-legend-swatch { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--blue); }
+.chart-legend-swatch.c2 { border-color: var(--ochre); }
+.chart-legend-swatch.c3 { border-color: var(--green); }
+.chart-legend-swatch.c4 { border-color: var(--purple); }
+.chart-legend-swatch.c5 { border-color: var(--red); }
+
+/* ---- result summary: one connected block of arrow statements ---- */
+.summary-list { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; }
+.summary-list li { position: relative; padding-left: 30px; margin: 0 0 10px; font-size: 15px; line-height: 1.7; color: var(--ink); text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.summary-list li::before { content: "\2192"; position: absolute; left: 2px; top: 0; font-weight: 700; font-size: 17px; line-height: 1.55; color: var(--blue); }
+.summary-list li:last-child { margin-bottom: 0; }
+@media (max-width: 640px) {
+  .summary-list li { font-size: 14px; line-height: 1.65; padding-left: 26px; }
+}
+
+/* every table spans the full text column */
+.narrow-table { max-width: none; }
+/* summary arrow: drawn, so it is the same crisp weight in every font and at every size */
+.summary-list li::before {
+  content: ""; left: 0; top: 0.42em; width: 18px; height: 12px;
+  background: no-repeat center / 18px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Cpath d='M1 6h15M11 1.5 16 6l-5 4.5' fill='none' stroke='%231d5e7b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (max-width: 640px) { .summary-list li::before { width: 16px; background-size: 16px 11px; } }
+/* one rule for all running prose: paragraphs and list items are justified on desktop, ragged on phones */
+main p, main li, main .section-subtext, main .table-summary-note {
+  text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto;
+}
+.derived-note { font-size: 12px; color: var(--muted); font-style: italic; white-space: nowrap; }
+@media (max-width: 640px) { .desktop-only { display: none; } }
+.doc-section p, .doc-section li, .chart-panel p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+/* justified prose on every width: inter-word spacing, hyphenation to keep gaps small on narrow screens */
+.doc-section p, .doc-section li, .chart-panel p, .summary-list li, .result-notes li {
+  text-justify: inter-word; hyphenate-limit-chars: 6 3 2;
+}
+@media (max-width: 640px) {
+  main p, main li, main .section-subtext, main .table-summary-note,
+  .doc-section p, .doc-section li, .chart-panel p, .summary-list li {
+    text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 2;
+  }
+}
+.figure-caption.caption-left { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+/* a value with its unit is one unbreakable box, so justification never widens the spaces inside it */
+.nw { display: inline-block; white-space: nowrap; text-indent: 0; }
