@@ -11,6 +11,7 @@ type: software
 version: 2.2.0
 license: MIT
 repository-code: "https://github.com/Adarsh-61/Crater2Impactor"
+url: "https://crater2impactor.vercel.app"
 abstract: >-
   Posterior inference of impactor mass, energy, momentum, size and speed from the rim
   diameter of a lunar crater, from metre-scale simple craters to complex craters and

@@ -42,8 +42,11 @@ export function fmtPct(x, digits = 0) {
   return `${(x * 100).toFixed(digits)}%`;
 }
 
+// signed log10 value; values that round to zero print without a sign
 export function fmtDex(v, digits = 2) {
-  return `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+  const s = Math.abs(v).toFixed(digits);
+  if (Number(s) === 0) return s;
+  return `${v > 0 ? "+" : "\u2212"}${s}`;
 }
 
 export function median(arr) {
@@ -62,33 +65,32 @@ export function quantile(arr, q) {
 export function fmtSciHTML(value, digits = 2) {
   if (!isFinite(value) || value === 0) return "0";
   const abs = Math.abs(value);
-  if (abs >= 0.01 && abs < 1e4) return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  // plain numbers keep digits + 1 significant figures (1,571 not 1,570.80; 43.0 not 43.02)
+  if (abs >= 0.01 && abs < 1e4) {
+    const dec = Math.max(0, digits - Math.floor(Math.log10(abs)));
+    return value.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
   const exp = Math.floor(Math.log10(abs));
   const mant = (value / 10 ** exp).toFixed(digits);
   return `<span class="nw">${mant} &times; 10<sup>${exp}</sup></span>`;
 }
 
 export function fmtEnergyTNT(megatons, digits = 2) {
-  if (!isFinite(megatons) || megatons <= 0) return "0.0 t TNT";
+  if (!isFinite(megatons) || megatons <= 0) return "0 t TNT";
+  const sig = (v) => Number(v.toPrecision(digits + 1)).toLocaleString("en-US", { maximumFractionDigits: 3 });
   if (megatons >= 1e9) {
     const pt = megatons / 1e9;
     if (pt >= 1e3) {
       const exp = Math.floor(Math.log10(pt));
-      const mant = (pt / 10 ** exp).toFixed(2);
+      const mant = (pt / 10 ** exp).toFixed(digits);
       return `<span class="nw">${mant} &times; 10<sup>${exp}</sup> Pt TNT</span>`;
     }
-    return `${pt.toFixed(digits)} Pt TNT`;
-  } else if (megatons >= 1e6) {
-    return `${(megatons / 1e6).toFixed(digits)} Tt TNT`;
-  } else if (megatons >= 1e3) {
-    return `${(megatons / 1e3).toFixed(digits)} Gt TNT`;
-  } else if (megatons >= 1.0) {
-    return `${megatons.toFixed(megatons >= 10 ? 1 : 2)} Mt TNT`;
-  } else if (megatons >= 1e-3) {
-    return `${(megatons * 1e3).toFixed(megatons * 1e3 >= 10 ? 1 : 2)} kt TNT`;
-  } else {
-    return `${(megatons * 1e6).toFixed(1)} t TNT`;
+    return `${sig(pt)} Pt TNT`;
   }
+  for (const [f, u] of [[1e6, "Tt"], [1e3, "Gt"], [1, "Mt"], [1e-3, "kt"]]) {
+    if (megatons >= f) return `${sig(megatons / f)} ${u} TNT`;
+  }
+  return `${sig(megatons * 1e6)} t TNT`;
 }
 
 export function formatFormulaHTML(formulaStr) {

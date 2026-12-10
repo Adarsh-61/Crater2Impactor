@@ -1,6 +1,6 @@
 # Validation report (generated)
 
-Generated from `results/benchmarks_v2.json` by `scripts/write_validation_doc.py`. Benchmark run 2026-12-10T01:46:43Z, script sha256 2320da770aa3, Python 3.11.9, NumPy 2.4.6, quick=False.
+Generated from `results/benchmarks_v2.json` by `scripts/write_validation_doc.py`. Benchmark run 2026-12-10T03:34:41Z, script sha256 2320da770aa3, Python 3.11.9, NumPy 2.4.6, quick=False.
 
 Test types:
 
@@ -153,9 +153,9 @@ Importance-sampling draws per crater: 30,000.
 
 | Method | quantity | 90% coverage | median abs error (dex) | median 90% width | interval score | time (s) |
 |---|---|---|---|---|---|---|
-| v2 engine (3 packages, global target) | mass | 0.883 | 0.309 | 1.56 | 2.09 | 88.4 |
-| v2 engine (3 packages, global target) | energy | 0.880 | 0.318 | 1.49 | 1.98 | 88.4 |
-| v2 engine (3 packages, global target) | velocity | 0.903 | 0.106 | 0.50 | 0.62 | 88.4 |
+| v2 engine (3 packages, global target) | mass | 0.883 | 0.309 | 1.56 | 2.09 | 98.8 |
+| v2 engine (3 packages, global target) | energy | 0.880 | 0.318 | 1.49 | 1.98 | 98.8 |
+| v2 engine (3 packages, global target) | velocity | 0.903 | 0.106 | 0.50 | 0.62 | 98.8 |
 | prior only (ignores crater) | velocity | 0.910 | 0.105 | 0.50 | 0.67 | 0.0 |
 | LPI-style point inverse (U=20 km/s, 45 deg, nominal target) | mass | 0.000 | 0.345 | 0.00 | 8.18 | 0.0 |
 

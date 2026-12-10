@@ -34,9 +34,10 @@ def _page(name: str):
 
 for route, page in (("/", "index.html"), ("/explorer", "forward.html"), ("/forward", "forward.html"),
                     ("/model", "model.html"), ("/about", "about.html"), ("/feedback", "feedback.html")):
-    app.add_api_route(route, _page(page), methods=["GET"], include_in_schema=False)
+    # HEAD as well as GET: link checkers and some crawlers probe pages with HEAD
+    app.add_api_route(route, _page(page), methods=["GET", "HEAD"], include_in_schema=False)
 
 
-@app.get("/favicon.ico", include_in_schema=False)
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
 def favicon() -> FileResponse:
     return FileResponse(STATIC / "favicon.ico")

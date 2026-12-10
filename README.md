@@ -4,6 +4,8 @@
 
 Crater2Impactor (C2I) works out what a lunar crater can tell us about the body that made it, and says plainly what it cannot.
 
+**Live web app: https://crater2impactor.vercel.app**
+
 A crater's rim diameter fixes one combination of the impactor's mass and speed. It does not fix the speed itself, the impact angle, the impactor's density or the strength of the ground. C2I therefore computes a full Bayesian posterior under assumptions that are stated openly and can be changed. Every result is labelled by how well the crater constrains it, and independent measurements (a known speed, angle or mass, an impact-flash energy, an ejecta pattern, or a basin's crustal-thinning diameter) can be added to narrow it.
 
 ## Release 2.2
@@ -13,6 +15,8 @@ A crater's rim diameter fixes one combination of the impactor's mass and speed. 
 - **Web interface.** All five pages were rewritten in plain language. Every result is given as a posterior median with a 90% credible range, uncertainties are shown in dex together with the equivalent factor, and the tables and charts work on phones.
 
 ## The web interface
+
+The web app runs at https://crater2impactor.vercel.app. To run it locally:
 
 ```bash
 .venv/bin/python -m uvicorn app.server_v2:app --port 8000

@@ -36,6 +36,13 @@ function niceTicks(lo, hi, count = 5) {
   return ticks;
 }
 
+// tick text with a true minus sign; floating-point residues such as -1e-16 print as "0", never "-0"
+export function tickText(s) {
+  const str = String(s).trim();
+  if (/^[-\u2212]0*(?:[.,]0*)?$/.test(str)) return str.replace(/^[-\u2212]/, "");
+  return str.replace(/^-/, "\u2212");
+}
+
 function drawFrame(svg, m, x, y, xTicks, yTicks, fmtX, fmtY, tickClass = "tick-label") {
   for (const t of xTicks) {
     const px = m.left + x(t);
@@ -44,7 +51,7 @@ function drawFrame(svg, m, x, y, xTicks, yTicks, fmtX, fmtY, tickClass = "tick-l
     }));
     svg.appendChild(svgEl("text", {
       x: px, y: m.top + m.h + 15, "text-anchor": "middle", class: tickClass,
-    })).textContent = String(fmtX(t)).replace(/^-/, "\u2212");
+    })).textContent = tickText(fmtX(t));
   }
   for (const t of yTicks) {
     const py = m.top + y(t);
@@ -53,7 +60,7 @@ function drawFrame(svg, m, x, y, xTicks, yTicks, fmtX, fmtY, tickClass = "tick-l
     }));
     svg.appendChild(svgEl("text", {
       x: m.left - 6, y: py + 3.5, "text-anchor": "end", class: tickClass,
-    })).textContent = String(fmtY(t)).replace(/^-/, "\u2212");
+    })).textContent = tickText(fmtY(t));
   }
   svg.appendChild(svgEl("line", {
     x1: m.left, x2: m.left + m.w, y1: m.top + m.h, y2: m.top + m.h,
@@ -458,7 +465,7 @@ export function stripPlot(container, { groups, yTarget = 1, yLabel,
     }));
     svg.appendChild(svgEl("text", {
       x: m.left - 6, y: py + 3.5, "text-anchor": "end", class: "tick-label",
-    })).textContent = t.toFixed(2);
+    })).textContent = tickText(t.toFixed(2));
   }
   svg.appendChild(svgEl("line", {
     x1: m.left, x2: m.left + m.w, y1: m.top + y(yTarget),
@@ -534,13 +541,18 @@ export function profileChart(container, { radii, curves, observed = null,
   const x = (r) => (r / rMax) * m.w;
   const y = (h) => m.h - ((h - hMin) / (hMax - hMin)) * m.h;
   const hKm = Math.max(Math.abs(hMin), Math.abs(hMax)) >= 2000;
-  if (yLabel === "elevation (m)" && hKm) yLabel = "elevation (km)";
+  // the unit in the axis titles follows the tick scale (callers pass titles in metres)
+  if (hKm) yLabel = yLabel.replace(/\(m\)$/, "(km)");
   const rTicks = niceTicks(0, rMax, 4);
   const hTicks = niceTicks(hMin, hMax, 4);
+  const rScale = useKm ? 1000 : 1;
+  const hScale = hKm ? 1000 : 1;
+  const rDigits = tickDigits(rTicks.map((t) => t / rScale));
+  const hDigits = tickDigits(hTicks.map((t) => t / hScale));
 
   drawFrame(svg, m, x, y, rTicks, hTicks,
-            (t) => (useKm ? (t / 1000).toFixed(rMax >= 20000 ? 0 : 1) : t.toFixed(0)),
-            (t) => (hKm ? Number((t / 1000).toFixed(2)).toLocaleString("en-US") : Math.round(t).toLocaleString("en-US")));
+            (t) => (t / rScale).toLocaleString("en-US", { minimumFractionDigits: rDigits, maximumFractionDigits: rDigits }),
+            (t) => (t / hScale).toLocaleString("en-US", { minimumFractionDigits: hDigits, maximumFractionDigits: hDigits }));
 
   svg.appendChild(svgEl("line", {
     x1: m.left, x2: m.left + m.w, y1: m.top + y(0), y2: m.top + y(0),

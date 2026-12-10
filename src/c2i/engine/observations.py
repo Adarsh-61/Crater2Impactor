@@ -30,7 +30,7 @@ impactors (large pi2; Luo et al. 2022, LPSC 1133), which lie outside the simple-
 domain this engine supports. The model applies to fresh craters whose ejecta or rays are
 still visible; degraded craters should be entered as "not assessed".
 
-Rim elongation alone is not used. In the Robbins (2018) global catalogue, 29% of well-traced
+Rim elongation alone is not used. In the Robbins (2019) global catalogue, 29% of well-traced
 1-10 km craters are confidently elongated (length/width - 2 SD >= 1.1), against about 4%
 expected from impact angle under isotropic impacts. Degradation, overlap and rim irregularity, not the angle, explain
 most elongated rims, so an elongated rim is weak evidence of a low angle.

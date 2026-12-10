@@ -32,8 +32,8 @@ Uncertain parameters (drawn per draw, integrated out by the sampler):
   Gravity transfer of this effective exponent is NOT established: on Earth-gravity runs the zero-residual values
   are lower (0.20 and 0.27). Only the Moon is supported.
 * D* (rim onset) ~ log-uniform(10.6 km, 17 km) on the Moon: Pike's (1977) first onset of complex features,
-  10.6 km (Holsapple 2022), to the highland simple-to-transitional diameter of Kruger et al. (2018, EGU abstract,
-  5,640 pristine craters; mare 14 km). Scaled by 1/g for other gravities (LPI: D* proportional to 1/g).
+  10.6 km (Holsapple 2022), to the highland simple-to-transitional diameter of Krüger et al. (2018, JGR Planets
+  123, 2667; 5,505 fresh craters; mare 14 km). Scaled by 1/g for other gravities (LPI: D* proportional to 1/g).
 
 Collapse is taken as independent of impact speed and angle: final diameters agree within 4.5 % over 6-20 km/s at
 matched coupling (Silber et al. 2017, arXiv:1704.04247) and angle effects on enlargement are minor (Davison &

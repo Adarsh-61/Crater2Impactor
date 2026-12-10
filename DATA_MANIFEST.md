@@ -27,7 +27,7 @@ Download these into the paths shown. The checksums are those recorded in `data/l
 | Dataset | Needed for | Path | Source | SHA-256 |
 |---|---|---|---|---|
 | LROC global mare boundaries (Nelson et al. 2014, LPSC 45, #2861) | Rebuilding the lunar context grid | `data/lunar/raw/LROC_GLOBAL_MARE_180.ZIP` | https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/SHAPEFILE/LROC_GLOBAL_MARE/LROC_GLOBAL_MARE_180.ZIP | `a85073f6fe05a0b9…` |
-| Jones & Rajsic (2026), lunar-surface-regolith v2.0.0, accompanying Rajsic et al. (2026, PSJ); only `reproduce/data/RegolithData_Literature.xlsx` is used | Rebuilding the lunar context grid | `data/lunar/raw/rajsic_regolith_v2.0.0.zip` | https://github.com/mattjsquared/lunar-surface-regolith/archive/refs/tags/v2.0.0.zip | `bb9f6d985404c971…` |
+| Jones & Rajšić (2026), lunar-surface-regolith v2.0.0 (doi:10.5281/zenodo.18829373), accompanying Rajšić et al. (2026, PSJ 7, 166); only `reproduce/data/RegolithData_Literature.xlsx` is used | Rebuilding the lunar context grid | `data/lunar/raw/rajsic_regolith_v2.0.0.zip` | https://github.com/mattjsquared/lunar-surface-regolith/archive/refs/tags/v2.0.0.zip | `bb9f6d985404c971…` |
 | Robbins (2019) global lunar crater database, as an `.xlsx` export | Two optional checks in the development test suite (crater elongation and secondary-crater catalogue flags); not needed to run the code | `Real_data/Full_Crater_Catalogue.xlsx` | Robbins, S. J. (2019), JGR Planets 124, 871–892 (supplementary database) | - |
 
 To rebuild the grid:

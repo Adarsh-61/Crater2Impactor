@@ -31,7 +31,8 @@ The engine flags any case outside the validated domain:
 - glancing impacts (< 15°);
 - speeds below the hypervelocity range;
 - layered targets;
-- craters above the simple-crater limit;
+- complex craters and basins, where the collapse step is calibrated on hydrocode suites rather than on craters with known impactors;
+- craters below 5 m, smaller than any tested crater;
 - unsupported bodies.
 
 The flags are returned with every result and shown in the UI. A flagged result should be read as "the model was evaluated outside its tested domain", not as a prediction.

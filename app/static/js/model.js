@@ -1,6 +1,6 @@
-import { lineChart, stripPlot } from "./lib/charts.js?v=2.2.10";
-import { fmtSI } from "./lib/format.js?v=2.2.10";
-import { stackTables } from "./lib/tables.js?v=2.2.10";
+import { lineChart, stripPlot } from "./lib/charts.js?v=2.2.11";
+import { fmtSI } from "./lib/format.js?v=2.2.11";
+import { stackTables } from "./lib/tables.js?v=2.2.11";
 
 const $ = (id) => document.getElementById(id);
 // draw charts at the width they are shown at, so text keeps its real size
@@ -10,8 +10,8 @@ const pct = (x) => `${Math.round(100 * x)}%`;
 const factor = (x) => { const f = 10 ** x; return `&times;${f < 10 ? f.toFixed(2) : Math.round(f).toLocaleString("en-US")}`; };
 const fac = (x) => `${x.toFixed(2)} dex<br><span class="sub-note">${factor(x)}</span>`;
 const facIn = (x) => `${x.toFixed(2)} dex (${factor(x)})`;
-const sgnDex = (x) => `${x >= 0 ? "+" : "&minus;"}${Math.abs(x).toFixed(2)} dex`;
-const pctOf = (x) => { const d = 10 ** x - 1; return `${d >= 0 ? "+" : "&minus;"}${Math.round(Math.abs(100 * d))}%`; };
+const sgnDex = (x) => { const s = Math.abs(x).toFixed(2); return `${Number(s) === 0 ? "" : x > 0 ? "+" : "&minus;"}${s} dex`; };
+const pctOf = (x) => { const d = 10 ** x - 1; const r = Math.round(Math.abs(100 * d)); return `${r === 0 ? "" : d > 0 ? "+" : "&minus;"}${r}%`; };
 const offPct = (x) => `${sgnDex(x)} (${pctOf(x)})`;
 const kg2 = (x) => Number(x.toPrecision(2)).toLocaleString("en-US");
 const QNAME = { log10_mass_kg: "Impactor mass", log10_energy_j: "Impact energy", log10_velocity_m_s: "Impact speed",
@@ -100,7 +100,8 @@ function render(bm, cmp) {
   const invE = inv.final_with_speed_and_angle || inv.v2_with_speed_and_angle;
   $("real-err-d").innerHTML = facIn(invD.log10_mass_kg.mae);
   $("real-err-e").innerHTML = facIn(invE.log10_mass_kg.mae);
-  $("real-summary").innerHTML = `${C.events.filter((e) => e.quality !== "C").length} well-documented impacts. Predicted diameters: median offset ${offPct(P.forward_median_log10_residual_AB)}, all inside the 90% range. From the crater alone the model assumes natural asteroid speeds (about 18 km/s), so for these slow spacecraft the mass is biased low by ${facIn(Math.abs(invD.log10_mass_kg.bias))} on average. Given the known speed and angle, the mean absolute mass error is ${facIn(invE.log10_mass_kg.mae)}.`;
+  const nAB = C.events.filter((e) => e.quality !== "C").length;
+  $("real-summary").innerHTML = `The table shows the ${C.events.length} impacts used in the comparison with the previous version: ${nAB} well documented, plus Ranger 7, whose mass comes from a less direct source. Across all ${P.n_events_used} spacecraft impacts in the validation report, the predicted diameters have a median offset of ${offPct(P.forward_median_log10_residual_AB)}, and ${P.forward_inside_90_AB.replace("/", " of ")} fall inside the 90% range. From the crater alone the model assumes natural asteroid speeds (about 18 km/s), so for the ${nAB} well-documented impacts the mass is biased low by ${facIn(Math.abs(invD.log10_mass_kg.bias))} on average. Given the known speed and angle, the mean absolute mass error is ${facIn(invE.log10_mass_kg.mae)}. The diameters and masses in this table come from the earlier compilation used for that comparison; the validation report uses updated values ${(() => { const c = C.events.find((e) => e.id === "apollo13_sivb"), q = byId.apollo13_sivb; return c && q && Math.abs(c.observed_d_m - q.observed_d_m) > 0.05 ? ` (for example ${q.observed_d_m.toFixed(1)} m rather than ${c.observed_d_m.toFixed(1)} m for the Apollo 13 crater)` : ""; })()}.`;
   const AB = C.events.filter((e) => e.quality !== "C");
   stripPlot($("real-strip"), {
     groups: [

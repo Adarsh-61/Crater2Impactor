@@ -1,6 +1,6 @@
-import { fmtSI, median, fmtEnergyTNT, fmtSciHTML } from "./lib/format.js?v=2.2.10";
-import { histogram, scatter, profileChart } from "./lib/charts.js?v=2.2.10";
-import { stackTables } from "./lib/tables.js?v=2.2.10";
+import { fmtSI, median, fmtEnergyTNT, fmtSciHTML } from "./lib/format.js?v=2.2.11";
+import { histogram, scatter, profileChart } from "./lib/charts.js?v=2.2.11";
+import { stackTables } from "./lib/tables.js?v=2.2.11";
 
 const $ = (id) => document.getElementById(id);
 
@@ -69,8 +69,8 @@ function depthCheck(rim, depth, floorD, peakH) {
 const dexX = (d) => `${d} dex (&times;${(10 ** parseFloat(d)).toFixed(2)})`;
 const NOTE_RULES = [
   [/^RESULT NOT RELIABLE/, () => null],
-  [/^Complex crater \(posterior probability (\d+)%\): the collapse step \(eta ([\d.]+)-([\d.]+)/, (m) =>
-    `Complex crater (posterior probability ${m[1]}%). The rim was traced back through the collapse step, with the exponent &eta; between ${m[2]} and ${m[3]} and an onset between 10.6 and 17 km. This step is calibrated on three sets of lunar hydrocode simulations, not on craters with known impactors (none exists above about 1 km). No independent test exists above about 26 km, and the simulation sets differ by up to 0.15 in &eta;, about ${dexX("0.1")} in impactor diameter at 100 km.`],
+  [/^Complex crater \(posterior probability (\d+)%\): the collapse step \(eta ([\d.]+)-([\d.]+)/, (m, j) =>
+    `${(j.input.rim_diameter_m || 0) >= 3e5 ? "Basin, formed through collapse" : "Complex crater"} (posterior probability ${m[1]}%). The rim was traced back through the collapse step, with the exponent &eta; between ${m[2]} and ${m[3]} and an onset between 10.6 and 17 km. This step is calibrated on three sets of lunar hydrocode simulations, not on craters with known impactors (none exists above about 1 km). No independent test exists above about 26 km, and the simulation sets differ by up to 0.15 in &eta;, about ${dexX("0.1")} in impactor diameter at 100 km.`],
   [/^(\d+)% of the posterior has impactor diameters outside ([\d.]+)-([\d.]+) km/, (m) =>
     `${m[1]}% of the posterior has impactor diameters outside ${m[2]} to ${m[3]} km, the range of the simulations behind the thinned-crust relation (Miljkovi&cacute; et al. 2016), so the relation is extrapolated there.`],
   [/^Basin observable used/, () =>
@@ -105,6 +105,11 @@ const NOTE_RULES = [
 function given(j, k) {
   const ev = j.input.event || {};
   return ev[k] !== null && ev[k] !== undefined;
+}
+// fixed-point number with a true minus sign
+function signed(v, digits) {
+  const s = Math.abs(v).toFixed(digits);
+  return v < 0 && Number(s) !== 0 ? `\u2212${s}` : s;
 }
 function plainNotes(flags, j) {
   const out = [];
@@ -260,7 +265,9 @@ function measurementGeometry() {
   const depthStr = depth !== null ? fmtSI(depth, "m") : fmtSI(dVal, "m") + " (nominal)";
   const heightStr = height !== null ? fmtSI(height, "m") : fmtSI(hVal, "m") + " (nominal)";
   const rimStr = fmtSI(rim, "m");
-  const regimeTitle = isComplex ? (rim >= 50000 ? "Complex Basin" : "Complex Crater") : "Simple Bowl";
+  // same classes as the "Crater type" line below the preview (regimeLabel), in sentence case like the rest of the page
+  const regimeTitle = rim >= 3e5 ? "Basin" : rim >= 17000 ? "Complex crater" : rim >= ONSET_LO_M ? "Transitional crater"
+    : isComplex ? "Crater with a floor or peak" : "Simple bowl";
   const dPillW = Math.max(120, Math.round(depthStr.length * 6.8 + 48));
   const hPillW = Math.max(130, Math.round(heightStr.length * 6.8 + 66));
   const rPillW = Math.max(150, Math.round(rimStr.length * 6.8 + 82));
@@ -268,13 +275,13 @@ function measurementGeometry() {
 
   let geoNote = "";
   if (geo && geo !== "unconstrained" && geo !== "auto") geoNote = ` &middot; Setting: ${$("geo-setting").selectedOptions[0].textContent}`;
-  else if (lat !== null && lon !== null) geoNote = ` &middot; Coordinates: ${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+  else if (lat !== null && lon !== null) geoNote = ` &middot; Coordinates: ${signed(lat, 2)}°, ${signed(lon, 2)}°`;
   note.innerHTML = `Shape guide only. Rim ${fmtSI(rim, "m")}${depth ? `, depth ${fmtSI(depth, "m")}` : ", typical depth"}${geoNote}.`;
 
   $("live-ratio").textContent = depth !== null ? (depth / rim).toFixed(3) : "not entered";
   $("live-regime").textContent = regimeLabel(rim);
   let gText = $("geo-setting").selectedOptions[0].textContent;
-  if ((geo === "auto") && lat !== null && lon !== null) gText = `From coordinates (${lat.toFixed(1)}°, ${lon.toFixed(1)}°)`;
+  if ((geo === "auto") && lat !== null && lon !== null) gText = `From coordinates (${signed(lat, 1)}°, ${signed(lon, 1)}°)`;
   else if (geo === "auto") gText = "No coordinates entered";
   $("live-geo").textContent = gText;
   $("live-status").textContent = depthCheck(rim, depth, floorD, peakH);
@@ -365,7 +372,7 @@ function renderVerdict(j, input) {
 
   const rel = j.mass_velocity_relation;
   $("invariant-card").hidden = false;
-  $("invariant-formula").innerHTML = `<i>m</i> &asymp; ${fmtSciHTML(10 ** rel.log10_mass_at_20km_s, 2)} kg &middot; (<i>U</i> / 20 km/s)<sup>${rel.exponent.toFixed(2)}</sup>`;
+  $("invariant-formula").innerHTML = `<i>m</i> &asymp; ${fmtSciHTML(10 ** rel.log10_mass_at_20km_s, 2)} kg &middot; (<i>U</i> / 20 km/s)<sup>${signed(rel.exponent, 2)}</sup>`;
   $("degradation-note").innerHTML = `Fitted to the possible impactors; they scatter about the curve by ${rel.residual_sd_dex.toFixed(2)} dex (&times;${(10 ** rel.residual_sd_dex).toFixed(2)}) because of the ground, the angle and the scaling constants. Theory gives an exponent of about &minus;1.2 in loose ground and &minus;1.65 in rock.`;
 }
 

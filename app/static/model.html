@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Crater2Impactor - Validation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/static/css/main.css?v=2.2.10">
+  <link rel="stylesheet" href="/static/css/main.css?v=2.2.11">
 </head>
 <body>
   <header class="site-header">
@@ -90,7 +90,7 @@
         </table>
       </div>
       <p id="real-summary" class="table-summary-note"></p>
-      <p class="table-summary-note">From the diameter alone, the current model underestimates these masses more than the previous version did. The reason is the assumed natural impact speed, about seven times too fast for spacecraft: given the measured speed, the typical error falls from a factor of <span id="real-err-d" class="nw">…</span> to <span id="real-err-e" class="nw">…</span>. The previous version's smaller error came from two assumptions that cancelled out: the same too-fast speeds, and solid basalt for these 20 to 35&nbsp;m craters, which actually form in loose ground. With the true speeds, the previous version overestimates the masses about eightfold. For known spacecraft impacts, choose the spacecraft impactor type on the estimate page.</p>
+      <p class="table-summary-note">From the diameter alone, the current model underestimates these masses more than the previous version did. The reason is the assumed natural impact speed, about seven times too fast for spacecraft: given the measured speed, the mean absolute mass error falls from <span id="real-err-d" class="nw">…</span> to <span id="real-err-e" class="nw">…</span>. The previous version's smaller error came from two assumptions that cancelled out: the same too-fast speeds, and solid basalt for these 20 to 35&nbsp;m craters, which actually form in loose ground. With the true speeds, the previous version overestimates the masses about eightfold. For known spacecraft impacts, choose the spacecraft impactor type on the estimate page.</p>
       <div class="chart-panel">
         <div id="real-strip" class="chart"></div>
         <p class="figure-caption">Measured divided by predicted crater diameter for each spacecraft impact, for the previous version and the current model. A value of 1 is a perfect prediction.</p>
@@ -210,6 +210,6 @@
     </section>
   </main>
 
-  <script type="module" src="/static/js/model.js?v=2.2.10"></script>
+  <script type="module" src="/static/js/model.js?v=2.2.11"></script>
 </body>
 </html>

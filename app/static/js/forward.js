@@ -1,5 +1,5 @@
-import { fmtSI, fmtSciHTML, fmtEnergyTNT } from "./lib/format.js?v=2.2.10";
-import { profileChart } from "./lib/charts.js?v=2.2.10";
+import { fmtSI, fmtSciHTML, fmtEnergyTNT } from "./lib/format.js?v=2.2.11";
+import { profileChart } from "./lib/charts.js?v=2.2.11";
 
 const $ = (id) => document.getElementById(id);
 
@@ -121,7 +121,9 @@ function render(res) {
   const dn = $("domain-note");
   dn.replaceChildren();
   const notices = [];
-  if (cx) notices.push("This is a complex crater: it collapsed after forming, which widened it. The drawing shows a typical shape only.");
+  if (cx) notices.push(Dfin >= 3e5
+    ? "This is a basin: it collapsed after forming, which widened it. The drawing shows a typical complex-crater shape only, and the thermal state of the young Moon, which also sets basin size, is not modelled here."
+    : "This is a complex crater: it collapsed after forming, which widened it. The drawing shows a typical shape only.");
   if (Dfin > 1e6) notices.push("The crater is larger than 1000 km, beyond the range where crater scaling is known to work.");
   for (const n of res.notes) {
     const rule = NOTE_TEXT.find(([re]) => re.test(n));
